@@ -1390,6 +1390,14 @@ kbd {
   border-color: var(--border-strong);
   box-shadow: 1px 1px 0 var(--border-strong);
 }
+
+.prob-ref {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin: -2px 0 8px;
+}
 </style>
 </head>
 <body>
@@ -3434,7 +3442,7 @@ const DESC = [
   }
 ];
 
-// ---------- problemas (20 problemas: 5 Aquecimento + 15 Desafios) ----------
+// ---------- problemas (30 problemas: 5 Aquecimento + 15 Desafios + 10 Provas Nacionais) ----------
 const lineX = (p1, q1, p2, q2) => xLL(mkLn(p1, q1, 'line'), mkLn(p2, q2, 'line'))[0];
 const perpBis = (a, b) => { const m = mid(a, b); return { p: m, q: add(m, rot90(sub(b, a))), m }; };
 function circleLine(c, r, p, q) { const d = sub(q, p); return lineCirc(p, d, c, r).map(t => add(p, mul(d, t))); }
@@ -3584,6 +3592,206 @@ const PROBS = [
     setup: () => { const a = P(1, 1), b = P(15, 1), c = P(15, 9), d = P(1, 9); return [mkLn(a, b, 'seg', { fixed: true }), mkLn(b, c, 'seg', { fixed: true }), mkLn(c, d, 'seg', { fixed: true }), mkLn(d, a, 'seg', { fixed: true }), mkPt(4, 5.5, 'A', { fixed: true, tag: 'escola' }), mkPt(12, 8, 'B', { fixed: true, tag: 'escola' }), mkPt(11, 2, 'C', { fixed: true, tag: 'escola' })]; },
     sol: () => { const A = gp('A'), B = gp('B'), C0 = gp('C'), mab = perpBis(A, B), mac = perpBis(A, C0), mbc = perpBis(B, C0), sd = m => Math.sign(crs(sub(m.q, m.p), sub(A, m.p))), map = [{ k: 'rect', a: P(1, 1), b: P(15, 9) }]; return [{ k: 'line', ...mab, type: 'line', col: CO(2), clip: map }, { k: 'line', ...mac, type: 'line', col: CO(2), clip: map }, { k: 'line', ...mbc, type: 'line', col: CO(2), dash: true, w: 1.4, clip: map }, { k: 'reg', parts: [...map, { k: 'half', p: mab.p, q: mab.q, side: sd(mab) }, { k: 'half', p: mac.p, q: mac.q, side: sd(mac) }], col: CO(3), a: 0.34 }]; },
     stxt: 'Mais perto de A do que de B: semiplano limitado pela <b>mediatriz</b> de [AB] que contém A. Mais perto de A do que de C: semiplano limitado pela mediatriz de [AC] que contém A. A zona da escola A é a <b>interseção</b> dos dois semiplanos (pintada). Repara que as três mediatrizes se cortam num só ponto.'
+  },
+  {
+    tit: 'O retângulo e a circunferência', esc: '1 cm representa 1 unidade', ref: 'Inspirado na Prova Final 2026 · 1.ª fase',
+    txt: 'Na figura está representado o retângulo [ABCD], com <b>CD = 6</b> e <b>BC = 4</b>. <b>Pinta</b> a região do retângulo cujos pontos estão <b>mais perto de A do que de D</b> e a <b>mais de 4 unidades de B</b>.',
+    setup() {
+      const A = mkPt(4, 3, 'A', { fixed: true }), B = mkPt(10, 3, 'B', { fixed: true }), C0 = mkPt(10, 7, 'C', { fixed: true }), D = mkPt(4, 7, 'D', { fixed: true });
+      return [mkLn(A, B, 'seg', { fixed: true }), mkLn(B, C0, 'seg', { fixed: true }), mkLn(C0, D, 'seg', { fixed: true }), mkLn(D, A, 'seg', { fixed: true }), A, B, C0, D];
+    },
+    sol: () => {
+      const A = gp('A'), B = gp('B'), D = gp('D'), m = perpBis(A, D), side = Math.sign(crs(sub(m.q, m.p), sub(A, m.p)));
+      return [
+        { k: 'line', ...m, type: 'line', col: CO(2), dash: true },
+        { k: 'circ', c: B, r: 4, col: CO(1), dash: true },
+        { k: 'reg', parts: [{ k: 'rect', a: P(4, 3), b: P(10, 7) }, { k: 'half', p: m.p, q: m.q, side }, { k: 'out', c: B, r: 4 }], col: CO(3), a: 0.34 }
+      ];
+    },
+    stxt: 'Mais perto de A do que de D: semiplano limitado pela <b>mediatriz</b> de [AD] que contém A (parte inferior do retângulo). A mais de 4 unidades de B: <b>exterior do círculo</b> de centro B e raio 4 cm (a circunferência passa por C). A região pedida é a interseção das duas zonas dentro do retângulo, com fronteiras a tracejado.'
+  },
+  {
+    tit: 'A zona de paraquedismo', esc: '1 cm representa 10 m', ref: 'Inspirado na Prova Final 2025 · 1.ª fase',
+    txt: 'Num mapa de uma zona de aterragem de paraquedas estão assinalados os pontos A e B. <b>Pinta</b> a região onde o paraquedista pode aterrar sabendo que deve ficar a <b>menos de 40 m de A</b> e <b>mais perto de B do que de A</b>.',
+    setup: () => [mkPt(5.5, 4.7, 'A', { fixed: true }), mkPt(10.5, 5.7, 'B', { fixed: true })],
+    sol: () => {
+      const A = gp('A'), B = gp('B'), m = perpBis(A, B), side = Math.sign(crs(sub(m.q, m.p), sub(B, m.p)));
+      return [
+        { k: 'circ', c: A, r: 4, col: CO(1), dash: true },
+        { k: 'line', ...m, type: 'line', col: CO(2), dash: true },
+        { k: 'reg', parts: [{ k: 'disk', c: A, r: 4 }, { k: 'half', p: m.p, q: m.q, side }], col: CO(3), a: 0.35 }
+      ];
+    },
+    stxt: 'A menos de 40 m de A: <b>interior do círculo</b> de centro A e raio 4 cm. Mais perto de B do que de A: semiplano limitado pela <b>mediatriz</b> de [AB] que contém B. A zona de aterragem é a interseção das duas regiões (repara que fica dentro do círculo centrado em A, mas do lado de B da mediatriz).'
+  },
+  {
+    tit: 'A estação de recolha de lixo', esc: '1 cm representa 2,5 km', ref: 'Inspirado no Exame Nacional 2011 · 2.ª chamada',
+    txt: 'Os pontos A e B representam duas localidades que distam 5 km uma da outra. Vai instalar-se uma estação de recolha de lixo que deve ficar <b>à mesma distância das duas localidades</b> e a <b>mais de 10 km de cada uma</b>. Assinala, na planta, o conjunto dos locais possíveis.',
+    setup: () => [mkPt(7.4, 4.2, 'A', { fixed: true, tag: 'localidade' }), mkPt(8.6, 5.8, 'B', { fixed: true, tag: 'localidade' })],
+    sol: () => {
+      const A = gp('A'), B = gp('B'), m = perpBis(A, B), X = circleLine(A, 4, m.p, m.q);
+      const u = nrm(sub(X[0], m.m));
+      return [
+        { k: 'line', ...m, type: 'line', col: CO(2), dash: true, w: 1.5 },
+        { k: 'circ', c: A, r: 4, col: CO(1), dash: true },
+        { k: 'circ', c: B, r: 4, col: CO(1), dash: true, w: 1.3 },
+        { k: 'line', p: X[0], q: add(X[0], u), type: 'ray', col: CO(4), w: 4.2 },
+        { k: 'line', p: X[1], q: sub(X[1], u), type: 'ray', col: CO(4), w: 4.2 },
+        { k: 'pt', p: X[0], n: 'P', col: CO(4) },
+        { k: 'pt', p: X[1], n: 'Q', col: CO(4) }
+      ];
+    },
+    stxt: 'À mesma distância de A e de B: <b>mediatriz</b> de [AB]. Como qualquer ponto da mediatriz está à mesma distância de A e de B, basta traçar a <b>circunferência</b> de centro A (ou B) e raio 4 cm (10 km). Os locais possíveis são as <b>duas semirretas</b> da mediatriz que ficam no <b>exterior</b> da circunferência (os extremos P e Q não pertencem, pois exige-se «mais de 10 km»).'
+  },
+  {
+    tit: 'O casal de coalas no zoo', esc: '', ref: 'Inspirado no Exame Nacional 2010 · 2.ª chamada',
+    txt: 'No mapa do jardim zoológico pretende-se instalar um casal de coalas num ponto <b>C</b> (dentro do recinto) que fique <b>à mesma distância da Árvore das Aves (A) e do Lago das Focas (F)</b> e cuja <b>distância à Aldeia dos Macacos (M) seja igual à distância entre o Reptilário (R) e a Encosta dos Felinos (E)</b>. Assinala C.',
+    setup() {
+      const V = [P(2, 7.5), P(5.5, 9), P(10.5, 8.8), P(14, 5.2), P(10.5, 1.4), P(3.2, 2.5)];
+      return [
+        ...V.map((p, i) => mkLn(p, V[(i + 1) % V.length], 'seg', { fixed: true })),
+        mkPt(4.0, 5.8, 'A', { fixed: true, tag: 'Árvore das Aves' }),
+        mkPt(8.0, 5.5, 'F', { fixed: true, tag: 'Lago das Focas' }),
+        mkPt(9.0, 7.8, 'M', { fixed: true, tag: 'Aldeia dos Macacos' }),
+        mkPt(6.0, 7.6, 'R', { fixed: true, tag: 'Reptilário' }),
+        mkPt(10.0, 4.6, 'E', { fixed: true, tag: 'Encosta dos Felinos' })
+      ];
+    },
+    sol: () => {
+      const A = gp('A'), F = gp('F'), M = gp('M'), R0 = gp('R'), E = gp('E'), r = dist(R0, E);
+      const m = perpBis(A, F), X = circleLine(M, r, m.p, m.q).sort((a, b) => a.y - b.y)[0];
+      const zoo = [{ k: 'poly', v: [P(2, 7.5), P(5.5, 9), P(10.5, 8.8), P(14, 5.2), P(10.5, 1.4), P(3.2, 2.5)] }];
+      return [
+        { k: 'line', p: R0, q: E, type: 'seg', col: CO(1), dash: true, w: 1.6 },
+        { k: 'line', ...m, type: 'line', col: CO(2), clip: zoo },
+        { k: 'circ', c: M, r, col: CO(1), clip: zoo },
+        { k: 'pt', p: X, n: 'C', col: CO(4) }
+      ];
+    },
+    stxt: 'À mesma distância de A e de F: <b>mediatriz</b> de [AF]. Depois, abre o compasso com a distância entre R e E (transporte de comprimento: 5 cm) e traça a <b>circunferência</b> de centro M com essa abertura. Das duas interseções, apenas uma fica <b>dentro do recinto</b> do zoo: é o ponto C.'
+  },
+  {
+    tit: 'Os painéis solares', esc: '1 cm representa 3 km', ref: 'Inspirado no Teste Intermédio 9.º ano · 2010',
+    txt: 'O polígono representa o mapa da zona onde vai ser instalado um conjunto de painéis solares. <b>Pinta</b> a parte do mapa que fica <b>dentro da zona</b> e a <b>mais de 9 km e a menos de 12 km</b> da localidade C.',
+    setup() {
+      const V = [P(2, 5.5), P(5.5, 8.8), P(11.5, 8.2), P(14, 5.2), P(12.5, 2.2), P(7.5, 1.2), P(3.5, 3)];
+      return [
+        ...V.map((p, i) => mkLn(p, V[(i + 1) % V.length], 'seg', { fixed: true })),
+        mkPt(6.8, 6.8, 'A', { fixed: true, tag: 'localidade' }),
+        mkPt(7.8, 3.2, 'B', { fixed: true, tag: 'localidade' }),
+        mkPt(12.2, 5.4, 'C', { fixed: true, tag: 'localidade' })
+      ];
+    },
+    sol: () => {
+      const C0 = gp('C'), zona = [{ k: 'poly', v: [P(2, 5.5), P(5.5, 8.8), P(11.5, 8.2), P(14, 5.2), P(12.5, 2.2), P(7.5, 1.2), P(3.5, 3)] }];
+      return [
+        { k: 'circ', c: C0, r: 3, col: CO(1), dash: true, clip: zona },
+        { k: 'circ', c: C0, r: 4, col: CO(2), dash: true, clip: zona },
+        { k: 'reg', parts: [...zona, { k: 'disk', c: C0, r: 4 }, { k: 'out', c: C0, r: 3 }], col: CO(3), a: 0.36 }
+      ];
+    },
+    stxt: 'A mais de 9 km de C: <b>exterior do círculo</b> de centro C e raio 3 cm. A menos de 12 km de C: <b>interior do círculo</b> de centro C e raio 4 cm. A zona pedida é a porção da <b>coroa circular</b> (entre as duas circunferências concêntricas, a tracejado) contida dentro do mapa.'
+  },
+  {
+    tit: 'Os aspersores do jardim', esc: '1 cm representa 1 m', ref: 'Inspirado no Exame Nacional 2009 · 2.ª chamada',
+    txt: 'A planta mostra um jardim em forma de L (a zona exterior ao L é a casa). Foram instalados dois aspersores de <b>5 m de alcance</b>: em <b>X</b> (bico 270°) e em <b>Y</b> (bico 90°). <b>Pinta</b> a área do jardim regada <b>simultaneamente</b> pelos dois aspersores.',
+    setup() {
+      const J = [P(4, 1.5), P(12, 1.5), P(12, 5.5), P(8.5, 5.5), P(8.5, 8.5), P(4, 8.5)];
+      return [
+        ...J.map((p, i) => mkLn(p, J[(i + 1) % J.length], 'seg', { fixed: true })),
+        mkLn(P(8.5, 8.5), P(12, 8.5), 'seg', { fixed: true, dash: true, lab: 'Casa', labT: 1.4 }),
+        mkLn(P(12, 8.5), P(12, 5.5), 'seg', { fixed: true, dash: true }),
+        mkPt(8.5, 5.5, 'X', { fixed: true, tag: 'bico 270°' }),
+        mkPt(12, 1.5, 'Y', { fixed: true, tag: 'bico 90°' })
+      ];
+    },
+    sol: () => {
+      const X = gp('X'), Y = gp('Y'), jardim = [{ k: 'poly', v: [P(4, 1.5), P(12, 1.5), P(12, 5.5), P(8.5, 5.5), P(8.5, 8.5), P(4, 8.5)] }];
+      return [
+        { k: 'circ', c: X, r: 5, col: CO(1), clip: jardim },
+        { k: 'circ', c: Y, r: 5, col: CO(2), clip: jardim },
+        { k: 'reg', parts: [...jardim, { k: 'disk', c: X, r: 5 }, { k: 'disk', c: Y, r: 5 }], col: CO(3), a: 0.38 }
+      ];
+    },
+    stxt: 'O aspersor em X (270°) rega a parte do jardim dentro do <b>círculo</b> de centro X e raio 5 cm; o aspersor em Y (90°) rega a parte dentro do <b>círculo</b> de centro Y e raio 5 cm. A área regada simultaneamente pelos dois é a <b>interseção</b> dos dois círculos dentro do jardim.'
+  },
+  {
+    tit: 'O palco de ballet', esc: '1 cm representa 2 m', ref: 'Inspirado no Teste Intermédio 9.º ano · 2009',
+    txt: 'O trapézio [ABCD] representa a planta do palco de uma festa de ballet. A Marta marcou no chão do palco a zona da sua coreografia, que cumpre: distância ao vértice <b>A superior ou igual a 8 m</b> e distância ao vértice <b>C superior ou igual a 6 m</b>. <b>Pinta</b> essa zona.',
+    setup() {
+      const A = mkPt(3, 8.5, 'A', { fixed: true }), B = mkPt(5, 1.5, 'B', { fixed: true }), C0 = mkPt(11, 1.5, 'C', { fixed: true }), D = mkPt(13, 8.5, 'D', { fixed: true });
+      return [mkLn(A, B, 'seg', { fixed: true }), mkLn(B, C0, 'seg', { fixed: true }), mkLn(C0, D, 'seg', { fixed: true }), mkLn(D, A, 'seg', { fixed: true }), A, B, C0, D];
+    },
+    sol: () => {
+      const A = gp('A'), B = gp('B'), C0 = gp('C'), D = gp('D'), palco = [{ k: 'poly', v: [A, B, C0, D] }];
+      return [
+        { k: 'circ', c: A, r: 4, col: CO(1), clip: palco },
+        { k: 'circ', c: C0, r: 3, col: CO(2), clip: palco },
+        { k: 'reg', parts: [...palco, { k: 'out', c: A, r: 4 }, { k: 'out', c: C0, r: 3 }], col: CO(3), a: 0.34 }
+      ];
+    },
+    stxt: 'Distância a A ≥ 8 m: <b>exterior</b> (incluindo a fronteira) do círculo de centro A e raio 4 cm. Distância a C ≥ 6 m: <b>exterior</b> (incluindo a fronteira) do círculo de centro C e raio 3 cm. A zona da coreografia é o palco retirando os dois setores junto a A e a C (arcos a traço cheio porque inclui o «igual»).'
+  },
+  {
+    tit: 'A torre de vigia', esc: '1 cm representa 3 km', ref: 'Inspirado no Teste Intermédio 8.º ano · 2008',
+    txt: 'No mapa do concelho estão assinaladas quatro localidades. A torre de vigia de incêndios <b>T</b> está localizada a <b>9 km de Peredo (P)</b>, a <b>12 km de Adeganha (A)</b> e <b>mais perto de Felgueiras (F) do que de Cabeça Boa (C)</b>. Constrói e assinala o ponto T.',
+    setup: () => [
+      mkPt(6, 2.5, 'P', { fixed: true, tag: 'Peredo' }),
+      mkPt(8, 8.2, 'A', { fixed: true, tag: 'Adeganha' }),
+      mkPt(3.5, 5.8, 'C', { fixed: true, tag: 'Cabeça Boa' }),
+      mkPt(10.5, 4.6, 'F', { fixed: true, tag: 'Felgueiras' })
+    ],
+    sol: () => {
+      const P0 = gp('P'), A = gp('A'), C0 = gp('C'), F = gp('F');
+      const I = ccPts(P0, 3, A, 4), T0 = dist(I[0], F) < dist(I[0], C0) ? I[0] : I[1];
+      const m = perpBis(C0, F), side = Math.sign(crs(sub(m.q, m.p), sub(F, m.p)));
+      return [
+        { k: 'reg', parts: [{ k: 'half', p: m.p, q: m.q, side }], col: CO(3), a: 0.1 },
+        { k: 'line', ...m, type: 'line', col: CO(2), dash: true },
+        { k: 'circ', c: P0, r: 3, col: CO(1) },
+        { k: 'circ', c: A, r: 4, col: CO(1) },
+        { k: 'pt', p: T0, n: 'T', col: CO(4) }
+      ];
+    },
+    stxt: 'A 9 km de Peredo: <b>circunferência</b> de centro P e raio 3 cm. A 12 km de Adeganha: <b>circunferência</b> de centro A e raio 4 cm. As duas circunferências cortam-se em dois pontos; a condição «mais perto de F do que de C» (semiplano do lado de F da <b>mediatriz</b> de [CF]) seleciona o único ponto T.'
+  },
+  {
+    tit: 'A circunferência com centro na reta', esc: '', ref: 'Inspirado no Exame Nacional 2007 · 2.ª chamada',
+    txt: 'Recorrendo apenas à régua e ao compasso, constrói a <b>circunferência</b> cujo <b>centro pertence à reta r</b> e que <b>passa pelos pontos A e B</b>. Não apagues as linhas auxiliares.',
+    setup: () => [
+      mkLn(P(1, 8.8), P(14, 1.8), 'line', { fixed: true, lab: 'r', labT: 13.5 }),
+      mkPt(7.5, 8.2, 'A', { fixed: true }),
+      mkPt(11.5, 6.6, 'B', { fixed: true })
+    ],
+    sol: () => {
+      const A = gp('A'), B = gp('B'), m = perpBis(A, B), O = lineX(m.p, m.q, P(1, 8.8), P(14, 1.8));
+      return [
+        { k: 'line', ...m, type: 'line', col: CO(2) },
+        { k: 'line', p: O, q: A, type: 'seg', col: CO(2), dash: true, w: 1.5 },
+        { k: 'line', p: O, q: B, type: 'seg', col: CO(2), dash: true, w: 1.5 },
+        { k: 'pt', p: O, n: 'O', col: CO(4) },
+        { k: 'circ', c: O, r: dist(O, A), col: CO(1) }
+      ];
+    },
+    stxt: 'Como a circunferência passa por A e por B, o seu centro O está à mesma distância de A e de B, isto é, pertence à <b>mediatriz</b> de [AB]. Como também pertence à reta r, O é a <b>interseção</b> da mediatriz com r. Por fim, traça a circunferência de centro O e raio OA.'
+  },
+  {
+    tit: 'O triângulo equilátero inscrito', esc: '', ref: 'Inspirado no Exame Nacional 2005 · 1.ª chamada',
+    txt: 'Usando apenas a régua e o compasso, <b>inscreve um triângulo equilátero</b> na circunferência desenhada (o ponto O é o seu centro). Não apagues as linhas auxiliares.',
+    setup: () => [
+      mkCi(P(8, 5), 3.6, { fixed: true, full: true }),
+      mkPt(8, 5, 'O', { fixed: true })
+    ],
+    sol: () => {
+      const O = gp('O'), r = 3.6;
+      const V = [90, 30, 330, 270, 210, 150].map(t => add(O, mul(dirv(rad(t)), r)));
+      const T3 = [V[0], V[2], V[4]];
+      return [
+        ...V.map((p, i) => ({ k: 'pt', p, n: i % 2 === 0 ? 'ABC'[i / 2] : '', col: i % 2 === 0 ? CO(4) : CO(1) })),
+        ...T3.map((p, i) => ({ k: 'line', p, q: T3[(i + 1) % 3], type: 'seg', col: CO(3), w: 2.6 }))
+      ];
+    },
+    stxt: 'Marca um ponto A na circunferência e ajusta o compasso com abertura igual ao raio OA (3,6 cm). Transportando essa abertura sucessivamente ao longo da circunferência, divides-a em <b>6 arcos iguais</b> (de 60° cada). Unindo os pontos de <b>dois em dois</b> (A, B e C), obténs um <b>triângulo equilátero</b> inscrito.'
   }
 ];
 
@@ -3823,10 +4031,12 @@ function renderPanel() {
       (locOn ? `<div class="concl">${D.concl}</div>` : '');
   } else {
     const p = PROBS[pi];
+    const kind = pi < 5 ? 'Aquecimento' : pi < 20 ? 'Desafio' : 'Prova Nacional';
     const grp = (x0, x1) => `<div class="chips chips-num">${PROBS.slice(x0, x1).map((q, k) => `<button type="button" data-a="p" data-i="${x0 + k}" class="${x0 + k === pi ? 'on' : ''}${hasWork('p' + (x0 + k)) ? ' tem' : ''}" title="${q.tit}">${x0 + k + 1}</button>`).join('')}</div>`;
-    ch0 = `<div class="pgrp">Aquecimento</div>${grp(0, 5)}<div class="pgrp">Desafios</div>${grp(5, PROBS.length)}`;
-    h = `<div class="panel-head"><span class="panel-kicker">${pi < 5 ? 'Aquecimento' : 'Desafio'} ${pi + 1} / ${PROBS.length}</span></div>` +
+    ch0 = `<div class="pgrp">Aquecimento</div>${grp(0, 5)}<div class="pgrp">Desafios</div>${grp(5, 20)}<div class="pgrp">Provas Nacionais</div>${grp(20, PROBS.length)}`;
+    h = `<div class="panel-head"><span class="panel-kicker">${kind} ${pi + 1} / ${PROBS.length}</span></div>` +
       `<h3>${p.tit}</h3>` +
+      (p.ref ? `<div class="prob-ref">${p.ref}</div>` : '') +
       (p.esc ? `<p class="esc">Escala na planta: <b>${p.esc}</b></p>` : '') +
       `<p>${p.txt}</p>` +
       `<div class="bts"><button type="button" class="btn-prim" data-a="sol">${solOn ? 'Esconder' : 'Ver'} solução</button></div>` +
