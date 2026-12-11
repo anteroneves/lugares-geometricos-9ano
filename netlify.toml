@@ -1,0 +1,29 @@
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/claro"
+  to = "/claro.html"
+  status = 200
+
+[[redirects]]
+  from = "/escuro"
+  to = "/escuro.html"
+  status = 200
+
+[[redirects]]
+  from = "/tinta"
+  to = "/tinta.html"
+  status = 200
+
+[[redirects]]
+  from = "/telemovel"
+  to = "/telemovel.html"
+  status = 200
+
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

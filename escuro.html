@@ -1,0 +1,3548 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<title>Lugares Geométricos · Escuro · 9.º ano</title>
+<meta name="description" content="App interativa de geometria para o 9.º ano sobre lugares geométricos: circunferência e círculo, mediatriz de um segmento e bissetriz de um ângulo. Construções com régua não graduada e compasso de barra.">
+<style>
+:root {
+  --bg-app: #090c12;
+  --surface: #111622;
+  --surface-subtle: #161d2c;
+  --surface-hover: #1e273a;
+  --border: #253046;
+  --border-strong: #344360;
+  --text: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #8b9bb4;
+  --accent: #60a5fa;
+  --accent-solid: #3b82f6;
+  --accent-hover: #93c5fd;
+  --accent-soft: rgba(59, 130, 246, 0.15);
+  --accent-border: rgba(96, 165, 250, 0.34);
+  --cyan: #38e8ff;
+  --ok: #34d399;
+  --ok-soft: rgba(16, 185, 129, 0.14);
+  --ok-border: rgba(52, 211, 153, 0.34);
+  --ko: #f87171;
+  --ko-soft: rgba(239, 68, 68, 0.14);
+  --ko-border: rgba(248, 113, 113, 0.34);
+  --warn: #fbbf24;
+  --warn-soft: rgba(245, 158, 11, 0.14);
+  --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.38);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.42), 0 1px 3px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.72), 0 8px 20px rgba(0, 0, 0, 0.45);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-math: Georgia, "Times New Roman", Cambria, serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", monospace;
+  --panel-w: clamp(310px, 25vw, 400px);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg-app);
+  color: var(--text);
+  font: 14px/1.5 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.app {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---------- Barra superior ---------- */
+.topbar {
+  flex: none;
+  min-height: 52px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  z-index: 20;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.brand-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+}
+.brand-icon svg { width: 18px; height: 18px; }
+.brand-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  white-space: nowrap;
+}
+.brand-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  border: 1px solid var(--accent-border);
+  white-space: nowrap;
+}
+
+.modos {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--surface-hover);
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.modos::-webkit-scrollbar { display: none; }
+.modos button {
+  padding: 5px 13px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.modos button:hover:not(.on) {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.55);
+}
+.modos button.on {
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.top-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+.top-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+.top-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+.top-btn svg { width: 16px; height: 16px; flex: none; }
+
+/* ---------- Área de trabalho ---------- */
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--panel-w);
+  gap: 10px;
+  padding: 10px 12px 8px;
+}
+.workspace.panel-hidden {
+  grid-template-columns: minmax(0, 1fr);
+}
+.workspace.panel-hidden #painel {
+  display: none;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  gap: 8px;
+}
+
+/* ---------- Barra de ferramentas + opções ---------- */
+.toolbar-card {
+  flex: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+}
+.tb-group {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.tb-actions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+}
+.sep {
+  width: 1px;
+  height: 28px;
+  background: var(--border);
+  margin: 0 4px;
+  flex: none;
+}
+
+.tb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 8px 4px;
+  min-width: 56px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.1;
+  --bgbtn: #ffffff;
+}
+.tb svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.tb:hover:not(.on) {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.tb:active { transform: scale(0.97); }
+.tb.on {
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+  --bgbtn: var(--accent);
+}
+.tb.tmp {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  border-color: var(--accent);
+  border-style: dashed;
+  --bgbtn: var(--accent-soft);
+}
+.tb-act {
+  color: var(--text-secondary);
+}
+.tb-act:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+/* Sub-barra de opções e contexto */
+#opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  padding-top: 6px;
+  border-top: 1px solid #f1f5f9;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.ctxbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--text);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+}
+.ctxbar .ab {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ctxbar .ab b {
+  min-width: 72px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+  color: var(--accent-hover);
+  background: #ffffff;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--accent-border);
+}
+.ctxbar button {
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--accent-border);
+  background: #ffffff;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ctxbar button:hover {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.ctx-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ctx-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.global-opts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-left: auto;
+}
+
+.cores {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cor {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.22);
+  padding: 0;
+}
+.cor:hover { transform: scale(1.12); }
+.cor.on {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--accent);
+}
+
+label.opt-chk, .ctxbar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+label.opt-chk:hover, .ctxbar label:hover { color: var(--text); }
+input[type="checkbox"], input[type="radio"] {
+  accent-color: var(--accent);
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* ---------- Folha (Canvas) ---------- */
+#wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+#cv {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---------- Barra de estado ---------- */
+.statusbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px;
+  min-height: 22px;
+  font-size: 12.5px;
+}
+#note {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.35;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+#note::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+  opacity: 0.7;
+}
+#note.av {
+  color: var(--ko);
+  font-weight: 500;
+}
+#note.av::before {
+  background: var(--ko);
+  opacity: 1;
+}
+.credito {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex: none;
+}
+
+/* ---------- Painel lateral ---------- */
+.painel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panel-top {
+  flex: none;
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-subtle);
+}
+.panel-top:empty { display: none; }
+
+.panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 16px 68px;
+}
+
+.pgrp {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin: 8px 0 5px;
+}
+.pgrp:first-child { margin-top: 0; }
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.chips button {
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  position: relative;
+}
+.chips button:hover:not(.on) {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.chips button.on {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(37, 99, 235, 0.25);
+}
+.chips button.tem:not(.on)::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.chips-num button {
+  min-width: 31px;
+  padding: 4px 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.panel-kicker {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+.panel-body h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  line-height: 1.25;
+}
+.panel-body p {
+  margin: 0 0 10px;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.panel-body b { color: var(--text); font-weight: 600; }
+
+.esc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 4px 10px;
+  margin-bottom: 12px !important;
+}
+
+/* Barra de progresso nas guiadas */
+.progress-wrap {
+  margin: 4px 0 12px;
+}
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+.progress-bar {
+  height: 6px;
+  background: var(--surface-hover);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent) 0%, #3b82f6 100%);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+.progress-fill.done {
+  background: linear-gradient(90deg, var(--ok) 0%, #10b981 100%);
+}
+
+/* Passos das construções guiadas */
+ol.passos {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  counter-reset: passo;
+}
+ol.passos li {
+  counter-increment: passo;
+  position: relative;
+  padding: 8px 10px 8px 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+  background: var(--surface-subtle);
+}
+ol.passos li::before {
+  content: counter(passo);
+  position: absolute;
+  left: 9px;
+  top: 8px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--border);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+ol.passos li.feito {
+  color: var(--text-secondary);
+  background: var(--ok-soft);
+  border-color: var(--ok-border);
+}
+ol.passos li.feito::before {
+  content: "✓";
+  background: var(--ok);
+  color: #ffffff;
+}
+ol.passos li.atual {
+  color: var(--text);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  box-shadow: 0 1px 3px rgba(37, 99, 235, 0.1);
+}
+ol.passos li.atual::before {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+/* Lista de ideias (Construção livre) */
+ol.ideias {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  counter-reset: ideia;
+}
+ol.ideias li {
+  counter-increment: ideia;
+  position: relative;
+  padding: 9px 11px 9px 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+ol.ideias li::before {
+  content: counter(ideia);
+  position: absolute;
+  left: 10px;
+  top: 9px;
+  width: 19px;
+  height: 19px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+/* Contadores (Descoberta) */
+.cont {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0 12px !important;
+}
+.pill-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pill-stat.ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+  border: 1px solid var(--ok-border);
+}
+.pill-stat.ko {
+  background: var(--ko-soft);
+  color: var(--ko);
+  border: 1px solid var(--ko-border);
+}
+.ok { color: var(--ok); font-weight: 600; }
+.ko { color: var(--ko); font-weight: 600; }
+
+/* Botões do painel */
+.bts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+.btn-prim {
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(37, 99, 235, 0.28);
+}
+.btn-prim:hover { background: var(--accent-hover); }
+.btn-sec {
+  padding: 7px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+}
+.btn-sec:hover {
+  background: var(--surface-hover);
+  border-color: #94a3b8;
+}
+.prob-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.prob-nav button { flex: 1; text-align: center; }
+.prob-nav button:disabled { opacity: 0.4; cursor: default; }
+
+/* Caixa de conclusão / solução */
+.concl {
+  background: var(--ok-soft);
+  border: 1px solid var(--ok-border);
+  border-left: 3.5px solid var(--ok);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.concl.sol {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  border-left-color: var(--accent);
+}
+.concl-title {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ok);
+  margin-bottom: 4px;
+}
+
+/* ---------- Modal de Comandos / Ajuda ---------- */
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.46);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 740px;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: modalIn 0.16s ease-out;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.modal-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-subtle);
+}
+.modal-hd h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+.modal-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+  font-size: 18px;
+}
+.modal-close:hover { background: var(--surface-hover); color: var(--text); }
+.modal-bd {
+  padding: 16px 20px 20px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.help-sec {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+.help-sec h4 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+.help-sec ul {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.help-sec li {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+.help-sec li b { color: var(--text); }
+kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  font: 600 11px/1.3 var(--font-mono);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  box-shadow: 0 1px 0 var(--border);
+}
+
+.so-toque { display: none; }
+@media (pointer: coarse) {
+  .so-rato { display: none; }
+  .so-toque { display: inline; }
+}
+
+/* ---------- Responsivo: Tablet e Telemóvel ---------- */
+@media (max-width: 960px) {
+  .topbar {
+    flex-wrap: wrap;
+    padding: 6px 10px;
+    gap: 6px 10px;
+  }
+  .modos {
+    order: 3;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow: visible;
+  }
+  .modos button {
+    text-align: center;
+    padding: 5px 4px;
+    font-size: 11.5px;
+    line-height: 1.15;
+    white-space: normal;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 8px;
+  }
+  .workspace.panel-hidden {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .painel {
+    max-height: 36vh;
+  }
+  .modal-bd {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .brand-title { font-size: 14px; }
+  .brand-badge { display: none; }
+  .top-btn span { display: none; }
+  .top-btn { padding: 6px 8px; }
+  .toolbar-card { padding: 4px 5px; gap: 4px; }
+  #barra {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 2px;
+  }
+  #barra::-webkit-scrollbar { display: none; }
+  .tb-actions { margin-left: 0; }
+  .sep { height: 22px; margin: 0 2px; }
+  .tb {
+    min-width: 48px;
+    padding: 4px 4px 3px;
+    font-size: 10px;
+  }
+  .tb svg { width: 17px; height: 17px; }
+  #opcoes {
+    padding-top: 4px;
+    gap: 5px 8px;
+    font-size: 11.5px;
+  }
+  .ctxbar { padding: 3px 7px; gap: 4px 6px; width: 100%; }
+  .global-opts { margin-left: 0; gap: 6px 10px; width: 100%; }
+  .cor { width: 20px; height: 20px; }
+  .painel { max-height: 33vh; }
+  .panel-top { padding: 8px 10px; }
+  .panel-body { padding: 10px 12px; }
+  .statusbar { font-size: 11px; }
+  .credito { display: none; }
+}
+
+/* ---------- Polimento Estúdio Escuro ---------- */
+.brand-icon {
+  background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+  box-shadow: 0 2px 12px rgba(56, 189, 248, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.brand-badge {
+  background: rgba(56, 232, 255, 0.1);
+  color: #7dd3fc;
+  border-color: rgba(56, 232, 255, 0.28);
+}
+.modos {
+  background: #0b0f18;
+  border-color: var(--border);
+}
+.modos button:hover:not(.on) {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+}
+.modos button.on {
+  background: var(--surface-hover);
+  color: #93c5fd;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.tb {
+  --bgbtn: var(--surface);
+}
+.tb.on {
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  color: #ffffff;
+  border-color: rgba(147, 197, 253, 0.45);
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.42);
+  --bgbtn: #2563eb;
+}
+.tb.tmp {
+  background: rgba(56, 232, 255, 0.12);
+  color: #7dd3fc;
+  border-color: rgba(56, 232, 255, 0.65);
+  --bgbtn: #112233;
+}
+#opcoes {
+  border-top-color: var(--border);
+}
+.ctxbar {
+  background: rgba(14, 24, 39, 0.9);
+  border-color: rgba(56, 232, 255, 0.24);
+}
+.ctxbar .ab b {
+  color: #9ff5ff;
+  background: #08121f;
+  border-color: rgba(56, 232, 255, 0.36);
+  text-shadow: 0 0 8px rgba(56, 232, 255, 0.35);
+}
+.ctxbar button {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.ctxbar button:hover {
+  background: var(--accent-solid);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.cor {
+  border: 2px solid #111622;
+  box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.38);
+}
+.cor.on {
+  box-shadow: 0 0 0 2px #111622, 0 0 0 4px var(--cyan);
+}
+#wrap {
+  background: #0f141e;
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+.chips button.on {
+  background: var(--accent-solid);
+  color: #ffffff;
+  border-color: var(--accent);
+  box-shadow: 0 1px 6px rgba(59, 130, 246, 0.35);
+}
+.panel-kicker {
+  background: rgba(56, 232, 255, 0.11);
+  color: #7dd3fc;
+}
+.progress-fill {
+  background: linear-gradient(90deg, #3b82f6 0%, #38e8ff 100%);
+}
+.progress-fill.done {
+  background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
+}
+ol.passos li.feito::before {
+  background: #10b981;
+  color: #052e1e;
+}
+ol.passos li.atual::before {
+  background: var(--accent-solid);
+  color: #ffffff;
+}
+ol.passos li.atual {
+  box-shadow: 0 2px 10px rgba(59, 130, 246, 0.14);
+}
+.btn-prim {
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  color: #ffffff;
+  border-color: rgba(147, 197, 253, 0.35);
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+}
+.btn-prim:hover {
+  background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%);
+}
+.btn-sec:hover {
+  border-color: #64748b;
+}
+.modal-bg {
+  background: rgba(3, 6, 12, 0.72);
+}
+.help-sec h4 {
+  color: #7dd3fc;
+}
+kbd {
+  background: #0b0f18;
+  border-color: var(--border-strong);
+  box-shadow: 0 1px 0 #000000;
+}
+.panel-body, .modal-bd {
+  scrollbar-width: thin;
+  scrollbar-color: #334155 transparent;
+}
+.panel-body::-webkit-scrollbar, .modal-bd::-webkit-scrollbar { width: 7px; }
+.panel-body::-webkit-scrollbar-thumb, .modal-bd::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 999px;
+}
+.panel-body::-webkit-scrollbar-thumb:hover, .modal-bd::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="8.5" stroke-opacity="0.9"/>
+          <path d="M12 3.5v17" stroke-dasharray="2.5 2.5" stroke-opacity="0.7"/>
+          <circle cx="12" cy="12" r="2" fill="currentColor"/>
+        </svg>
+      </div>
+      <span class="brand-title">Lugares Geométricos</span>
+      <span class="brand-badge">9.º ano · Escuro</span>
+    </div>
+
+    <nav id="modos" class="modos" aria-label="Modos de trabalho"></nav>
+
+    <div class="top-actions">
+      <button id="btnPanel" class="top-btn active" type="button" title="Mostrar ou esconder painel lateral">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2"/>
+          <path d="M15 4v16"/>
+        </svg>
+        <span>Painel</span>
+      </button>
+      <button id="btnHelp" class="top-btn" type="button" title="Ver comandos e instruções">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.6-2.5 2-2.5 3.4"/>
+          <circle cx="12" cy="17" r="0.7" fill="currentColor"/>
+        </svg>
+        <span>Comandos</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="workspace" class="workspace">
+    <section class="stage">
+      <div class="toolbar-card">
+        <div id="barra" role="toolbar" aria-label="Ferramentas de desenho"></div>
+        <div id="opcoes"></div>
+      </div>
+      <div id="wrap"><canvas id="cv"></canvas></div>
+      <div class="statusbar">
+        <p id="note"></p>
+        <p class="credito">Antero Neves · Explicações de Matemática</p>
+      </div>
+    </section>
+
+    <aside id="painel" class="painel" aria-label="Painel de atividades">
+      <div id="escolha" class="panel-top"></div>
+      <div id="painelBody" class="panel-body"></div>
+    </aside>
+  </main>
+</div>
+
+<!-- Modal de Comandos -->
+<div id="helpModal" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="modal">
+    <div class="modal-hd">
+      <h2 id="helpTitle">Comandos e instruções</h2>
+      <button id="btnHelpClose" class="modal-close" type="button" aria-label="Fechar">×</button>
+    </div>
+    <div class="modal-bd">
+      <div class="help-sec">
+        <h4>Instrumentos</h4>
+        <ul>
+          <li><b>Compasso.</b> O disco da esquerda é a <b>ponta seca</b>; o da direita é o <b>bico</b>, que desliza na calha. <span class="so-rato">Clica</span><span class="so-toque">Toca</span> num ponto para colocar a ponta seca (ou arrasta-a). Arrasta o bico <b>ao longo da calha</b> para abrir ou fechar; arrasta-o <b>à volta</b> da ponta seca para desenhar um arco ou circunferência. Arrasta a barra para rodar sem desenhar.</li>
+          <li><b>Régua</b> (sem graduação). Só posiciona o traço. Arrasta-a para mover, roda pelas pegas ↻ e estica/encolhe pela pega ⟷. Arrastar de um ponto para outro encosta a régua aos dois pontos; ao largar, alinha-se aos pontos próximos.</li>
+          <li><span class="so-rato"><b>Botão direito</b> na régua</span><span class="so-toque"><b>Toque longo</b> na régua</span> e arrasta: agarra-a ao primeiro ponto por onde passares e roda até um segundo ponto.</li>
+        </ul>
+      </div>
+      <div class="help-sec">
+        <h4>Traçado e Pontos</h4>
+        <ul>
+          <li><b>Lápis</b> e <b>Tracejado.</b> Arrasta ao longo da aresta azul da régua para traçar, ou arrasta diretamente de um ponto para outro. Escolhe «segmento» ou «reta». O compasso usa o traço do último lápis escolhido.</li>
+          <li><b>Controlo rápido.</b> Com o lápis ativo, passar por cima da régua ou do compasso permite controlar esse instrumento; ao sair, voltas ao lápis.</li>
+          <li><b>Ponto e Mover.</b> Pontos atraem-se a interseções, linhas e quadrícula. <span class="so-rato">Clica</span><span class="so-toque">Toca</span> num ponto com Mover ou Ponto para mudar a sua forma (ponto, estrela, quadrado, triângulo, losango, cruz, círculo).</li>
+          <li><span class="so-rato"><b>Duplo clique</b></span><span class="so-toque"><b>Dois toques</b></span> num segmento traçado prolonga-o a reta (e volta a segmento).</li>
+        </ul>
+      </div>
+      <div class="help-sec">
+        <h4>Regiões e Edição</h4>
+        <ul>
+          <li><b>Pintar</b> (balde de tinta). <span class="so-rato">Clica</span><span class="so-toque">Toca</span> numa região para a encher até às linhas, arcos ou circunferências que a limitam. Se não estiver fechada, vai até à margem. <span class="so-rato">Clica</span><span class="so-toque">Toca</span> outra vez para remover a tinta.</li>
+          <li><b>Tracejar.</b> Interseções e pontos cortam linhas e arcos em troços: <span class="so-rato">clica</span><span class="so-toque">toca</span> num troço para alternar entre cheio e tracejado.</li>
+          <li><b>Medir.</b> Seleciona 2 pontos para distância ou 3 pontos (o 2.º é o vértice) para amplitude de ângulo.</li>
+          <li><b>Trabalho guardado.</b> Cada secção e problema guarda automaticamente o progresso (assinalado por um traço sob o número).</li>
+        </ul>
+      </div>
+      <div class="help-sec">
+        <h4>Navegação e Atalhos</h4>
+        <ul>
+          <li><b>Copiar.</b> Copia a folha limpa (sem régua nem compasso) para a área de transferência ou descarrega em PNG.</li>
+          <li class="so-rato"><b>Roda do rato.</b> Amplia ou reduz a folha. Sobre o compasso, ajusta a abertura em 0,1 cm (com <kbd>Shift</kbd>, 1 cm).</li>
+          <li class="so-rato"><b>Atalhos.</b> <kbd>Ctrl</kbd>+<kbd>Z</kbd> desfaz; <kbd>Esc</kbd> cancela seleção ou fecha ajuda.</li>
+          <li><b>Ecrã tátil.</b> Dois dedos ampliam e deslocam; um dedo no fundo desloca a folha; arrastar ativa a lupa de precisão.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+window.TEMA = {
+  dark: true,
+  font: 'Georgia, "Times New Roman", Cambria, serif',
+  uiFont: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+  hudFont: 'ui-monospace, "Cascadia Mono", Consolas, "SF Mono", monospace',
+  bg: '#0f141e',
+  grid: 'rgba(148, 163, 184, 0.055)',
+  grid2: 'rgba(148, 163, 184, 0.145)',
+  ink: '241,245,249',
+  halo: '#0f141e',
+  mutedRGB: '148,163,184',
+  fillA: 0.22,
+  cores: [
+    ['Branco', '241,245,249', '#f1f5f9'],
+    ['Azul', '96,165,250', '#60a5fa'],
+    ['Laranja', '251,146,60', '#fb923c'],
+    ['Verde', '52,211,153', '#34d399'],
+    ['Vermelho', '248,113,113', '#f87171']
+  ],
+  ok: '52,211,153',
+  ko: '248,113,113',
+  hud: '#38e8ff',
+  hudRGB: '56,232,255',
+  hudBlur: 10,
+  hudBg: 'rgba(8, 20, 34, 0.94)',
+  hudText: '#b8f8ff',
+  hint: '#fb7185',
+  rEdge: '#60a5fa',
+  lblBg: 'rgba(15, 22, 34, 0.94)'
+};
+</script>
+<script>
+// Lugares Geométricos — motor otimizado (coordenadas do mundo em cm, eixo yy para cima).
+(function () {
+'use strict';
+
+const T = window.TEMA;
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+const TAU = Math.PI * 2, TOLD = 0.1;
+
+const isTouchUI = () => window.innerWidth <= 760 || (window.matchMedia && window.matchMedia('(pointer: coarse) and (hover: none)').matches);
+
+// ---------- utilitários geométricos ----------
+const fmt = (v, d = 1) => {
+  const k = Math.pow(10, d);
+  v = Math.round(v * k) / k;
+  if (Object.is(v, -0)) v = 0;
+  return v.toFixed(d).replace('.', ',');
+};
+const rgba = (c, a) => `rgba(${c},${a})`;
+const P = (x, y) => ({ x, y });
+const add = (a, b) => P(a.x + b.x, a.y + b.y);
+const sub = (a, b) => P(a.x - b.x, a.y - b.y);
+const mul = (a, k) => P(a.x * k, a.y * k);
+const dot = (a, b) => a.x * b.x + a.y * b.y;
+const crs = (a, b) => a.x * b.y - a.y * b.x;
+const len = a => Math.hypot(a.x, a.y);
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const nrm = a => { const l = len(a) || 1; return P(a.x / l, a.y / l); };
+const ang = a => Math.atan2(a.y, a.x);
+const dirv = t => P(Math.cos(t), Math.sin(t));
+const mod = a => ((a % TAU) + TAU) % TAU;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const near = (a, b, t = 1e-6) => !!a && !!b && dist(a, b) < t;
+const mid = (a, b) => P((a.x + b.x) / 2, (a.y + b.y) / 2);
+const rot90 = a => P(-a.y, a.x);
+const deg = r => r * 180 / Math.PI;
+const rad = d => d * Math.PI / 180;
+const angDiff = d => { d = mod(d); return d > Math.PI ? d - TAU : d; };
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+// ---------- estado ----------
+let objs = [], uid = 1, undoSt = [], dpts = [];
+let mode = 'livre', tool = 'mover', cor = 0;
+let gi = 0, gCur = 0, gDone = false, di = 0, locOn = false, locT = 0, pi = 0, solOn = false, solT = 0;
+const C = { on: false, P: P(6, 5), r: 3, a: 0 };
+const R = { on: false, o: P(1, 1.5), a: 0, L: 15, W: 1.45 };
+const view = { s: 40, ox: 0, oy: 0, init: false };
+const opt = { grid: true, comp: false };
+let rKind = 'seg', mKind = 'd', penDash = false, msSel = [];
+let act = null, hover = null, snapHi = null, noteTmp = null, noteTimer = 0, lastTap = { t: 0, x: -99, y: -99 };
+let cw = 0, ch = 0, dpr = 1, raf = 0;
+let lastHoverSig = '';
+
+const W2S = p => P(view.ox + p.x * view.s, view.oy - p.y * view.s);
+const S2W = p => P((p.x - view.ox) / view.s, (view.oy - p.y) / view.s);
+const colOf = o => (o.col >= 0 && T.cores[o.col] ? T.cores[o.col][1] : T.ink);
+
+// ---------- formas dos pontos ----------
+const SHN = ['ponto', 'estrela', 'quadrado', 'triângulo', 'losango', 'cruz', 'círculo'];
+function ptShape(S, k, fx, col = T.ink) {
+  const r = fx ? 6.4 : 5.8, ink = rgba(col, 1);
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = ink;
+  ctx.beginPath();
+  const poly = v => { v.forEach(([x, y], i) => i ? ctx.lineTo(S.x + x, S.y + y) : ctx.moveTo(S.x + x, S.y + y)); ctx.closePath(); };
+  if (k === 1) {
+    const v = [];
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.52 : r * 1.38;
+      v.push([q * Math.cos(a), q * Math.sin(a)]);
+    }
+    poly(v); ctx.fillStyle = ink; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = T.halo; ctx.stroke();
+  } else if (k === 2) {
+    const q = r * 0.92; poly([[-q, -q], [q, -q], [q, q], [-q, q]]);
+    ctx.fillStyle = rgba(col, 0.16); ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
+  } else if (k === 3) {
+    const q = r * 1.22; poly([[0, -q], [q * 0.95, q * 0.72], [-q * 0.95, q * 0.72]]);
+    ctx.fillStyle = rgba(col, 0.16); ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
+  } else if (k === 4) {
+    const q = r * 1.22; poly([[0, -q], [q * 0.8, 0], [0, q], [-q * 0.8, 0]]);
+    ctx.fillStyle = ink; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = T.halo; ctx.stroke();
+  } else if (k === 5) {
+    const q = r * 0.9;
+    ctx.moveTo(S.x - q, S.y - q); ctx.lineTo(S.x + q, S.y + q);
+    ctx.moveTo(S.x + q, S.y - q); ctx.lineTo(S.x - q, S.y + q);
+    ctx.lineWidth = 2.8; ctx.lineCap = 'round'; ctx.stroke();
+  } else {
+    ctx.arc(S.x, S.y, r, 0, TAU);
+    ctx.fillStyle = T.bg; ctx.fill(); ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(S.x, S.y, 1.5, 0, TAU); ctx.fillStyle = ink; ctx.fill();
+  }
+  ctx.restore();
+}
+
+// ---------- objetos ----------
+const mkPt = (x, y, n, o = {}) => Object.assign({ id: uid++, t: 'pt', x, y, n, col: -1 }, o);
+const mkLn = (p, q, k = 'seg', o = {}) => Object.assign({ id: uid++, t: 'ln', p: P(p.x, p.y), q: P(q.x, q.y), k, col: -1 }, o);
+const mkCi = (c, r, o = {}) => Object.assign({ id: uid++, t: 'ci', c: P(c.x, c.y), r, iv: [], full: false, fill: false, col: -1 }, o);
+const pts = () => objs.filter(o => o.t === 'pt');
+const gp = n => objs.find(o => o.t === 'pt' && o.n === n);
+function nextName() {
+  const used = new Set(pts().map(o => o.n));
+  for (const c of 'PQRSTUVWXYZFGHIJKLMN') if (!used.has(c)) return c;
+  for (let k = 1; ; k++) if (!used.has('P' + k)) return 'P' + k;
+}
+function rename(pt, n) {
+  if (pt.n === n) return;
+  const o = objs.find(x => x.t === 'pt' && x.n === n && x !== pt);
+  if (o) { if (o.fixed) return; o.n = pt.n; }
+  pt.n = n;
+}
+
+// ---------- arcos ----------
+function onArc(ci, a, tol = 1e-6) {
+  if (ci.full) return true;
+  a = mod(a);
+  for (const [s, e] of ci.iv) {
+    if (a >= s - tol && a <= e + tol) return true;
+    if (a + TAU <= e + tol) return true;
+    if (a - TAU >= s - tol && a - TAU <= e + tol) return true;
+  }
+  return false;
+}
+function addArc(ci, s, e) {
+  if (ci.full) return;
+  if (e - s >= TAU - 1e-3) { ci.full = true; ci.iv = []; return; }
+  const segs = [];
+  const push = (a, b) => {
+    const a0 = mod(a), b0 = a0 + (b - a);
+    if (b0 > TAU) { segs.push([a0, TAU]); segs.push([0, b0 - TAU]); }
+    else segs.push([a0, b0]);
+  };
+  for (const [a, b] of ci.iv) push(a, b);
+  push(s, e);
+  segs.sort((p, q) => p[0] - q[0]);
+  const m = [];
+  for (const g of segs) {
+    if (m.length && g[0] <= m[m.length - 1][1] + 1e-4) m[m.length - 1][1] = Math.max(m[m.length - 1][1], g[1]);
+    else m.push([g[0], g[1]]);
+  }
+  const tot = m.reduce((t, g) => t + g[1] - g[0], 0);
+  if (tot >= TAU - 1e-3) { ci.full = true; ci.iv = []; return; }
+  if (m.length > 1 && m[0][0] <= 1e-4 && m[m.length - 1][1] >= TAU - 1e-4) {
+    const f = m.shift(); m[m.length - 1][1] = TAU + f[1];
+  }
+  ci.iv = m;
+}
+function userArc(c, r, s, e, col = cor) {
+  let ci = objs.find(o => o.t === 'ci' && !o.fixed && near(o.c, c, 1e-6) && Math.abs(o.r - r) < 1e-6);
+  if (!ci) { ci = mkCi(c, r, { col, dash: penDash }); objs.push(ci); }
+  addArc(ci, s, e);
+  return ci;
+}
+
+// ---------- interseções ----------
+const okT = (l, t) => l.k === 'seg' ? (t >= -1e-6 && t <= 1 + 1e-6) : l.k === 'ray' ? t >= -1e-6 : true;
+function xLL(a, b) {
+  const d1 = sub(a.q, a.p), d2 = sub(b.q, b.p), den = crs(d1, d2);
+  if (Math.abs(den) < 1e-12) return [];
+  const w = sub(b.p, a.p), t = crs(w, d2) / den, u = crs(w, d1) / den;
+  return okT(a, t) && okT(b, u) ? [add(a.p, mul(d1, t))] : [];
+}
+function lineCirc(p, d, c, r) {
+  const f = sub(p, c), A = dot(d, d), B = 2 * dot(f, d), Cc = dot(f, f) - r * r;
+  let D = B * B - 4 * A * Cc;
+  if (D < -1e-10) return [];
+  D = Math.max(0, D);
+  const s = Math.sqrt(D);
+  return D < 1e-12 ? [-B / (2 * A)] : [(-B - s) / (2 * A), (-B + s) / (2 * A)];
+}
+function xLC(l, c) {
+  const d = sub(l.q, l.p);
+  return lineCirc(l.p, d, c.c, c.r).filter(t => okT(l, t)).map(t => add(l.p, mul(d, t))).filter(p => onArc(c, ang(sub(p, c.c))));
+}
+function ccPts(c1, r1, c2, r2) {
+  const d = dist(c1, c2);
+  if (d < 1e-9 || d > r1 + r2 + 1e-9 || d < Math.abs(r1 - r2) - 1e-9) return [];
+  const a = (r1 * r1 - r2 * r2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, r1 * r1 - a * a));
+  const u = mul(sub(c2, c1), 1 / d), m = add(c1, mul(u, a)), n = rot90(u);
+  return h < 1e-9 ? [m] : [add(m, mul(n, h)), sub(m, mul(n, h))];
+}
+const xCC = (a, b) => ccPts(a.c, a.r, b.c, b.r).filter(p => onArc(a, ang(sub(p, a.c))) && onArc(b, ang(sub(p, b.c))));
+let xsCache = null;
+function inters() {
+  if (xsCache) return xsCache;
+  const cur = objs.filter(o => o.t === 'ln' || (o.t === 'ci' && (o.full || o.iv.length)));
+  const res = [];
+  for (let i = 0; i < cur.length; i++) for (let j = i + 1; j < cur.length; j++) {
+    const a = cur[i], b = cur[j];
+    const r = a.t === 'ln' && b.t === 'ln' ? xLL(a, b) : a.t === 'ln' ? xLC(a, b) : b.t === 'ln' ? xLC(b, a) : xCC(a, b);
+    for (const p of r) if (Math.abs(p.x) < 500 && Math.abs(p.y) < 500 && !res.some(q => dist(p, q) < 1e-7)) res.push(p);
+  }
+  return (xsCache = res);
+}
+const dirty = () => { xsCache = null; };
+function cands() {
+  const ps = pts(), res = ps.map(o => ({ x: o.x, y: o.y, pt: o }));
+  for (const p of inters()) if (!ps.some(o => dist(o, p) < 1e-6)) res.push({ x: p.x, y: p.y, ix: true });
+  return res;
+}
+function snapAt(sp, tol, filter) {
+  let best = null, bd = tol;
+  for (const c of cands()) {
+    if (filter && !filter(c)) continue;
+    const d = dist(W2S(c), sp) - (c.pt ? 2 : 0);
+    if (d < bd) { bd = d; best = c; }
+  }
+  return best;
+}
+function projOn(o, w) {
+  if (o.t === 'ln') {
+    const d = sub(o.q, o.p), L2 = dot(d, d) || 1;
+    let t = dot(sub(w, o.p), d) / L2;
+    if (o.k === 'seg') t = clamp(t, 0, 1); else if (o.k === 'ray') t = Math.max(0, t);
+    return add(o.p, mul(d, t));
+  }
+  if (o.t === 'ci') {
+    const a = ang(sub(w, o.c));
+    if (onArc(o, a)) return add(o.c, mul(dirv(a), o.r));
+    if (o.full) return null;
+    let best = null;
+    for (const [s, e] of o.iv) for (const t of [s, e]) {
+      const q = add(o.c, mul(dirv(t), o.r));
+      if (!best || dist(q, w) < dist(best, w)) best = q;
+    }
+    return best;
+  }
+  return null;
+}
+function nearestCurve(sp, tol, f) {
+  const w = S2W(sp);
+  let best = null, bd = tol;
+  for (const o of objs) {
+    if ((o.t !== 'ln' && o.t !== 'ci') || (f && !f(o))) continue;
+    if (o.t === 'ci' && !o.full && !o.iv.length) continue;
+    const q = projOn(o, w); if (!q) continue;
+    const d = dist(W2S(q), sp);
+    if (d < bd) { bd = d; best = { o, q }; }
+  }
+  return best;
+}
+function onLine(l, p, tol = 0.03) {
+  const d = sub(l.q, l.p), L = len(d);
+  if (L < 1e-9) return false;
+  if (Math.abs(crs(d, sub(p, l.p))) / L > tol) return false;
+  const t = dot(sub(p, l.p), d) / (L * L), e = tol / L;
+  return l.k === 'seg' ? t >= -e && t <= 1 + e : l.k === 'ray' ? t >= -e : true;
+}
+
+// ---------- peças (troços entre cortes) ----------
+const LBIG = 400;
+function lnDom(o) { const L = dist(o.p, o.q) || 1, T0 = LBIG / L; return o.k === 'seg' ? [0, 1] : o.k === 'ray' ? [0, T0] : [-T0, T0]; }
+const parOf = (o, p) => o.t === 'ln' ? (() => { const d = sub(o.q, o.p); return dot(sub(p, o.p), d) / (dot(d, d) || 1); })() : mod(ang(sub(p, o.c)));
+function cutsOf(o) {
+  const ts = [];
+  for (const b of objs) {
+    if (b === o || (b.t !== 'ln' && b.t !== 'ci') || (b.t === 'ci' && !b.full && !b.iv.length)) continue;
+    const r = o.t === 'ln' ? (b.t === 'ln' ? xLL(o, b) : xLC(o, b)) : (b.t === 'ln' ? xLC(b, o) : xCC(o, b));
+    for (const p of r) ts.push(parOf(o, p));
+  }
+  for (const p of pts()) { const q = projOn(o, p); if (q && dist(q, p) < 2e-3) ts.push(parOf(o, p)); }
+  return ts;
+}
+function pieceAt(o, w) {
+  const t = parOf(o, projOn(o, w) || w), cs = cutsOf(o);
+  if (o.t === 'ln') {
+    const [lo, hi] = lnDom(o); let a = lo, b = hi;
+    for (const c of cs) { if (c < t - 1e-7 && c > a) a = c; if (c > t + 1e-7 && c < b) b = c; }
+    return [a, b];
+  }
+  let s = 0, e = TAU, cyc = o.full;
+  if (!o.full) {
+    const iv = o.iv.find(([s0, e0]) => { const x = s0 + mod(t - s0); return x <= e0 + 1e-6; }) || o.iv[0];
+    s = iv[0]; e = iv[1];
+  }
+  const tt = cyc ? t : s + mod(t - s);
+  if (cyc) {
+    if (!cs.length) return [0, TAU];
+    let a = null, b = null;
+    for (const c of cs) {
+      const back = mod(tt - c), fwd = mod(c - tt);
+      if (back > 1e-7 && (a === null || back < mod(tt - a))) a = c;
+      if (fwd > 1e-7 && (b === null || fwd < mod(b - tt))) b = c;
+    }
+    if (a === null) a = b; if (b === null) b = a;
+    const A = tt - mod(tt - a), B = tt + mod(b - tt);
+    return B - A < 1e-6 ? [A, A + TAU] : [A, B];
+  }
+  let a = s, b = e;
+  for (const c0 of cs) {
+    const c = s + mod(c0 - s); if (c > e + 1e-7) continue;
+    if (c < tt - 1e-7 && c > a) a = c;
+    if (c > tt + 1e-7 && c < b) b = c;
+  }
+  return [a, b];
+}
+function inIv(o, iv, t) { if (o.t === 'ln') return t > iv[0] && t < iv[1]; const x = iv[0] + mod(t - iv[0]); return x < iv[1]; }
+const flipAt = (o, t) => !!(o.dx && o.dx.reduce((n, iv) => n + (inIv(o, iv, t) ? 1 : 0), 0) % 2);
+function togglePiece(o, iv) {
+  o.dx = o.dx || [];
+  const k = o.dx.findIndex(v => Math.abs(v[0] - iv[0]) < 1e-6 && Math.abs(v[1] - iv[1]) < 1e-6);
+  if (k >= 0) o.dx.splice(k, 1); else o.dx.push(iv);
+  if (!o.dx.length) delete o.dx;
+}
+function piecesIn(o, s, e) {
+  const br = [s, e];
+  for (const iv of o.dx || []) for (const v of iv) {
+    if (o.t === 'ln') { if (v > s && v < e) br.push(v); }
+    else { const x = s + mod(v - s); if (x > s && x < e) br.push(x); }
+  }
+  br.sort((x, y) => x - y);
+  const out = [];
+  for (let i = 0; i + 1 < br.length; i++) {
+    const a = br[i], b = br[i + 1]; if (b - a < 1e-9) continue;
+    out.push([a, b, !!o.dash !== flipAt(o, (a + b) / 2)]);
+  }
+  return out;
+}
+let pieceHi = null;
+
+// ---------- histórico leve (Undo sem re-serializar máscaras de tinta) ----------
+function cloneObj(o) {
+  if (o.t === 'pnt') return { ...o }; // runs é imutável -> partilha referência e mantém cache!
+  if (o.t === 'ln') return { ...o, p: P(o.p.x, o.p.y), q: P(o.q.x, o.q.y), dx: o.dx ? o.dx.map(v => [v[0], v[1]]) : undefined };
+  if (o.t === 'ci') return { ...o, c: P(o.c.x, o.c.y), iv: o.iv.map(v => [v[0], v[1]]), dx: o.dx ? o.dx.map(v => [v[0], v[1]]) : undefined };
+  if (o.t === 'hp') return { ...o, p: P(o.p.x, o.p.y), q: P(o.q.x, o.q.y) };
+  return { ...o };
+}
+function pushU() {
+  undoSt.push({
+    objs: objs.map(cloneObj),
+    uid,
+    dpts: dpts.map(p => P(p.x, p.y))
+  });
+  if (undoSt.length > 80) undoSt.shift();
+}
+function undo() {
+  const s = undoSt.pop();
+  if (!s) { note('Não há nada para desfazer.', true); return; }
+  objs = s.objs; uid = s.uid; dpts = s.dpts; msSel = [];
+  commit();
+}
+function commit() { dirty(); checkG(); saveSt(); renderPanel(); req(); }
+
+// ---------- persistência (compatível com v1, debounced e segura) ----------
+const STK = 'lugares-geometricos.v1';
+let store = {}, booted = false, pT = 0, liveKey = null;
+try { store = JSON.parse(localStorage.getItem(STK)) || {}; } catch (e) { store = {}; }
+const skey = () => mode === 'livre' ? 'livre' : mode === 'guiada' ? 'g' + gi : mode === 'desc' ? 'd' + di : 'p' + pi;
+const hasWork = k => { const s = store[k]; return !!s && (s.objs.some(o => !o.fixed) || (s.dpts && s.dpts.length > 0)); };
+function saveSt() {
+  if (!booted || !liveKey) return;
+  store[liveKey] = {
+    objs: objs.map(cloneObj),
+    uid,
+    dpts: dpts.map(p => P(p.x, p.y)),
+    gCur,
+    gDone,
+    C: { on: C.on, P: P(C.P.x, C.P.y), r: C.r, a: C.a },
+    R: { on: R.on, o: P(R.o.x, R.o.y), a: R.a, L: R.L, W: R.W },
+    U: undoSt
+  };
+  clearTimeout(pT);
+  pT = setTimeout(() => {
+    try {
+      localStorage.setItem(STK, JSON.stringify(store, (k, v) => (k === 'U' || k === '_bb') ? undefined : v));
+    } catch (e) {
+      // Se exceder quota por regiões pintadas muito extensas, guarda sem falhar
+    }
+  }, 450);
+}
+function restoreSt() {
+  const s = store[skey()]; if (!s || !s.objs) return false;
+  objs = s.objs.map(cloneObj); uid = s.uid; dpts = (s.dpts || []).map(p => P(p.x, p.y)); undoSt = s.U || []; msSel = [];
+  gCur = s.gCur || 0; gDone = !!s.gDone;
+  if (s.C) Object.assign(C, { on: s.C.on, P: P(s.C.P.x, s.C.P.y), r: s.C.r, a: s.C.a });
+  if (s.R) Object.assign(R, { on: s.R.on, o: P(s.R.o.x, s.R.o.y), a: s.R.a, L: s.R.L, W: s.R.W || 1.45 });
+  liveKey = skey(); dirty(); if (cw) fit();
+  return true;
+}
+function forget() { delete store[skey()]; }
+
+// ---------- vista ----------
+function fit() {
+  const s = Math.min(cw / 16.6, ch / 10.6);
+  view.s = s; view.ox = cw / 2 - 8 * s; view.oy = ch / 2 + 5 * s; view.init = true;
+}
+function resize() {
+  const r = cv.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const ow = cw, oh = ch;
+  dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  cw = r.width; ch = r.height;
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+  if (!view.init || !ow) fit();
+  else {
+    const c = P((ow / 2 - view.ox) / view.s, (view.oy - oh / 2) / view.s);
+    view.s *= cw / ow;
+    view.ox = cw / 2 - c.x * view.s;
+    view.oy = ch / 2 + c.y * view.s;
+  }
+  draw();
+}
+function viewCenter() { return S2W(P(cw / 2, ch / 2)); }
+
+// ---------- geometria dos instrumentos ----------
+function compGeom() {
+  const tm = isTouchUI(), s = view.s, u = dirv(C.a), n = rot90(u);
+  const dR = Math.max(0.58, (tm ? 20 : 16) / s), h = Math.max(0.52, (tm ? 17 : 14) / s);
+  return { u, n, Q: add(C.P, mul(u, C.r)), dR, h, x0: -(dR + 0.65), x1: C.r + dR + 1.05 };
+}
+function rulerGeom() {
+  const u = dirv(R.a), n = rot90(u);
+  return {
+    u, n, e: add(R.o, mul(u, R.L)),
+    h1: add(add(R.o, mul(u, 0.9)), mul(n, R.W / 2)),
+    h2: add(add(R.o, mul(u, R.L - 0.9)), mul(n, R.W / 2))
+  };
+}
+function closeBtns() {
+  const r = [], tm = isTouchUI(), px = (tm ? 13 : 10) / view.s;
+  if (R.on) { const g = rulerGeom(); r.push({ k: 'R', p: add(add(R.o, mul(g.u, -px * 0.25)), mul(g.n, R.W + px * 1.3)) }); }
+  if (C.on) { const g = compGeom(); r.push({ k: 'C', p: add(add(C.P, mul(g.u, g.x0 - px * 0.2)), mul(g.n, g.h / 2 + px * 1.35)) }); }
+  return r;
+}
+function hitClose(sp) { const rr = (isTouchUI() ? 14 : 11) + 5; return closeBtns().find(b => dist(W2S(b.p), sp) < rr) || null; }
+
+function hitCompass(w, tolPx) {
+  if (!C.on) return null;
+  const g = compGeom(), tol = tolPx / view.s * 0.4;
+  const dq = dist(w, g.Q), dp = dist(w, C.P);
+  if (dq < g.dR + tol && dq <= dp) return 'slide';
+  if (dp < g.dR + tol) return 'pivot';
+  if (dq < g.dR + tol) return 'slide';
+  const v = sub(w, C.P), t = dot(v, g.u), pn = Math.abs(dot(v, g.n));
+  if (pn < g.h / 2 + tol && t > g.x0 - tol && t < g.x1 + tol) return 'bar';
+  return null;
+}
+function hitRuler(w, tolPx, edge) {
+  if (!R.on) return null;
+  const g = rulerGeom(), s = view.s, hr = Math.max(0.5, tolPx / s * 1.3);
+  if (dist(w, g.h1) < hr) return 'h1';
+  if (dist(w, g.h2) < hr) return 'h2';
+  const v = sub(w, R.o), t = dot(v, g.u), dn = dot(v, g.n), tw = tolPx / s, gw = Math.max(0.55, (isTouchUI() ? 20 : 16) / s);
+  if (t > R.L - 0.1 && t < R.L + gw + tw * 0.5 && dn > 0.12 * R.W && dn < 0.88 * R.W) return 'len';
+  if (edge && t > -0.3 && t < R.L + 0.3 && dn > -tw && dn < Math.min(0.32 * R.W, tw)) return 'edge';
+  if (t >= 0 && t <= R.L && dn >= 0 && dn <= R.W) return 'body';
+  return null;
+}
+function magnetRuler(tolPx) {
+  const g = rulerGeom();
+  const list = cands().filter(c => {
+    const v = sub(c, R.o), t = dot(v, g.u);
+    return t > -0.2 && t < R.L + 0.2 && Math.abs(dot(v, g.n)) * view.s < tolPx;
+  });
+  if (list.length >= 2) {
+    let a = null, b = null, bd = -1;
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+      const d = dist(list[i], list[j]); if (d > bd) { bd = d; a = list[i]; b = list[j]; }
+    }
+    if (bd > 0.05) {
+      let u = nrm(sub(b, a));
+      if (dot(u, g.u) < 0) { u = mul(u, -1); [a, b] = [b, a]; }
+      const ta = dot(sub(a, R.o), g.u);
+      R.a = ang(u); R.o = sub(P(a.x, a.y), mul(u, ta));
+      return;
+    }
+  }
+  if (list.length >= 1) { const c = list[0]; R.o = add(R.o, mul(g.n, dot(sub(c, R.o), g.n))); }
+}
+function showCompass() { if (!C.on) { const c = viewCenter(); C.on = true; C.P = P(c.x - 1.5, c.y); C.r = 2; C.a = 0; } }
+function showRuler() {
+  if (!R.on) {
+    const c = viewCenter();
+    const maxVis = Math.max(6, Math.floor((cw / view.s) - 3.2));
+    R.on = true; R.a = 0; R.L = Math.min(15, maxVis);
+    R.o = P(c.x - R.L / 2, c.y - 2.2);
+  }
+}
+function alignRuler(p, q) {
+  const u = nrm(sub(q, p)); R.on = true; R.a = ang(u);
+  const m = mid(p, q); R.o = sub(m, mul(u, R.L / 2));
+}
+
+// ---------- primitivas de desenho ----------
+function rr(x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function stroke(col, w, dash) {
+  ctx.strokeStyle = rgba(col, 1);
+  ctx.lineWidth = w;
+  ctx.lineCap = 'round';
+  ctx.setLineDash(dash ? [7, 5.5] : []);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+function label(txt, x, y, o = {}) {
+  const tm = isTouchUI();
+  ctx.font = `${o.it ? 'italic ' : ''}${o.b ? '700 ' : ''}${o.sz || (tm ? 15 : 16)}px ${o.font || T.font}`;
+  ctx.textAlign = o.al || 'left';
+  ctx.textBaseline = o.bl || 'alphabetic';
+  if (o.box) {
+    const m = ctx.measureText(txt), padX = 8, w = m.width + padX * 2, h = (o.sz || 13) + 10;
+    const bx = o.al === 'center' ? x - w / 2 : x - padX, by = y - h + 5;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
+    ctx.fillStyle = T.lblBg; rr(bx, by, w, h, 6); ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = o.boxLine || 'rgba(100, 116, 139, 0.55)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.restore();
+    if (o.bb) o.bb.v = [bx, by, w, h];
+  } else {
+    ctx.lineWidth = 4; ctx.strokeStyle = T.halo; ctx.lineJoin = 'round'; ctx.strokeText(txt, x, y);
+  }
+  ctx.fillStyle = o.col ? rgba(o.col, 1) : rgba(T.ink, 1);
+  ctx.fillText(txt, x, y);
+}
+function linePath(p, q, k) {
+  let a = p, b = q;
+  if (k !== 'seg') { const d = nrm(sub(q, p)); b = add(p, mul(d, 400)); a = k === 'ray' ? p : sub(p, mul(d, 400)); }
+  const A = W2S(a), B = W2S(b);
+  ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y);
+}
+function arcPath(c, r, s, e) { const S = W2S(c); ctx.beginPath(); ctx.arc(S.x, S.y, r * view.s, -s, -e, true); }
+function halfClip(p, q, side) {
+  const d = nrm(sub(q, p)), n = mul(rot90(d), side), B = 400;
+  const a = sub(p, mul(d, B)), b = add(p, mul(d, B)), c = add(b, mul(n, B)), e = add(a, mul(n, B));
+  ctx.beginPath();
+  [a, b, c, e].forEach((v, i) => { const S = W2S(v); i ? ctx.lineTo(S.x, S.y) : ctx.moveTo(S.x, S.y); });
+  ctx.closePath(); ctx.clip();
+}
+function regionClip(parts) {
+  for (const pt of parts) {
+    if (pt.k === 'disk') { const S = W2S(pt.c); ctx.beginPath(); ctx.arc(S.x, S.y, pt.r * view.s, 0, TAU); ctx.clip(); }
+    else if (pt.k === 'out') { const S = W2S(pt.c); ctx.beginPath(); ctx.rect(-10, -10, cw + 20, ch + 20); ctx.arc(S.x, S.y, pt.r * view.s, 0, TAU); ctx.clip('evenodd'); }
+    else if (pt.k === 'half') halfClip(pt.p, pt.q, pt.side);
+    else if (pt.k === 'poly') { ctx.beginPath(); pt.v.forEach((v, i) => { const S = W2S(v); i ? ctx.lineTo(S.x, S.y) : ctx.moveTo(S.x, S.y); }); ctx.closePath(); ctx.clip(); }
+    else if (pt.k === 'rect') { const A = W2S(pt.a), B = W2S(pt.b); ctx.beginPath(); ctx.rect(Math.min(A.x, B.x), Math.min(A.y, B.y), Math.abs(B.x - A.x), Math.abs(B.y - A.y)); ctx.clip(); }
+  }
+}
+
+function drawGrid() {
+  const a = S2W(P(0, ch)), b = S2W(P(cw, 0)), s = view.s;
+  ctx.lineWidth = 1;
+  if (s > 32) {
+    ctx.strokeStyle = T.grid; ctx.beginPath();
+    for (let x = Math.floor(a.x) + 0.5; x < b.x; x += 1) { const X = Math.round(view.ox + x * s) + 0.5; ctx.moveTo(X, 0); ctx.lineTo(X, ch); }
+    for (let y = Math.floor(a.y) + 0.5; y < b.y; y += 1) { const Y = Math.round(view.oy - y * s) + 0.5; ctx.moveTo(0, Y); ctx.lineTo(cw, Y); }
+    ctx.stroke();
+  }
+  ctx.strokeStyle = T.grid2; ctx.beginPath();
+  for (let x = Math.floor(a.x); x < b.x; x++) { const X = Math.round(view.ox + x * s) + 0.5; ctx.moveTo(X, 0); ctx.lineTo(X, ch); }
+  for (let y = Math.floor(a.y); y < b.y; y++) { const Y = Math.round(view.oy - y * s) + 0.5; ctx.moveTo(0, Y); ctx.lineTo(cw, Y); }
+  ctx.stroke();
+}
+
+function drawCi(o) {
+  const w = o.fixed ? 2.2 : 1.75;
+  if (o.dx) {
+    for (const [s, e] of o.full ? [[0, TAU]] : o.iv)
+      for (const [a, b, d] of piecesIn(o, s, e)) { arcPath(o.c, o.r, a, b); stroke(colOf(o), w, d); }
+    return;
+  }
+  if (o.full) { const S = W2S(o.c); ctx.beginPath(); ctx.arc(S.x, S.y, o.r * view.s, 0, TAU); stroke(colOf(o), w, o.dash); }
+  else for (const [s, e] of o.iv) { arcPath(o.c, o.r, s, e); stroke(colOf(o), w, o.dash); }
+}
+function lnPt(o, t) { return add(o.p, mul(sub(o.q, o.p), t)); }
+function drawLn(o) {
+  const w = o.fixed ? 2.2 : 1.75;
+  if (o.dx) {
+    const [s, e] = lnDom(o);
+    for (const [a, b, d] of piecesIn(o, s, e)) { linePath(lnPt(o, a), lnPt(o, b), 'seg'); stroke(colOf(o), w, d); }
+  } else {
+    linePath(o.p, o.q, o.k); stroke(colOf(o), w, o.dash);
+  }
+  if (o.lab) {
+    const d = nrm(sub(o.q, o.p)), at = add(o.p, mul(d, o.labT || 1)), S = W2S(at);
+    label(o.lab, S.x + 6, S.y - 8, { it: true, sz: 13.5, col: T.mutedRGB, font: T.uiFont });
+  }
+  if (opt.comp && o.k === 'seg' && !o.fixed) {
+    const m = W2S(mid(o.p, o.q));
+    label(fmt(dist(o.p, o.q), 2) + ' cm', m.x, m.y - 10, { sz: 12, al: 'center', box: true, font: T.hudFont });
+  }
+}
+function drawPt(o, col) {
+  const S = W2S(o), c = col || colOf(o), sel = msSel.includes(o.id);
+  if (o.shape) ptShape(S, o.shape, o.fixed, c);
+  else {
+    ctx.beginPath(); ctx.arc(S.x, S.y, o.fixed ? 4.4 : 4.0, 0, TAU);
+    ctx.fillStyle = rgba(c, 1); ctx.fill();
+    ctx.lineWidth = 1.8; ctx.strokeStyle = T.halo; ctx.stroke();
+  }
+  if (sel) {
+    ctx.beginPath(); ctx.arc(S.x, S.y, 10, 0, TAU);
+    ctx.strokeStyle = T.hud; ctx.lineWidth = 2; ctx.stroke();
+  }
+  if (o.n) label(o.n, S.x + 8, S.y - 8, { sz: isTouchUI() ? 16 : 17, b: o.fixed });
+  if (o.tag) label(o.tag, S.x + 8, S.y + 14, { sz: 12, it: true, col: T.mutedRGB, font: T.uiFont });
+}
+function drawMs(o) {
+  if (o.k === 'd') {
+    const a = objs.find(x => x.id === o.a), b = objs.find(x => x.id === o.b); if (!a || !b) return;
+    const A = W2S(a), B = W2S(b);
+    ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y);
+    ctx.strokeStyle = rgba(T.hudRGB, 0.55); ctx.lineWidth = 1.3; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
+    const m = mid(A, B); let n = nrm(P(-(B.y - A.y), B.x - A.x)); if (n.y > 0) n = mul(n, -1);
+    const bb = {};
+    label(`${a.n}${b.n} = ${fmt(dist(a, b), 2)} cm`, m.x + n.x * 15, m.y + n.y * 15 + 5, {
+      sz: 12.5, al: 'center', box: true, boxLine: rgba(T.hudRGB, 0.45), col: T.hudRGB, font: T.hudFont, bb
+    });
+    o._bb = bb.v;
+  } else {
+    const a = objs.find(x => x.id === o.a), v = objs.find(x => x.id === o.v), b = objs.find(x => x.id === o.b); if (!a || !v || !b) return;
+    const a1 = ang(sub(a, v)), a2 = ang(sub(b, v)); let d = angDiff(a2 - a1);
+    const V = W2S(v), r = 27;
+    ctx.beginPath(); ctx.moveTo(V.x, V.y); ctx.arc(V.x, V.y, r, -a1, -(a1 + d), d > 0); ctx.closePath();
+    ctx.fillStyle = rgba(T.hudRGB, 0.1); ctx.fill();
+    ctx.beginPath(); ctx.arc(V.x, V.y, r, -a1, -(a1 + d), d > 0);
+    ctx.strokeStyle = rgba(T.hudRGB, 0.85); ctx.lineWidth = 1.8; ctx.stroke();
+    const am = a1 + d / 2, L = W2S(add(v, mul(dirv(am), (r + 56) / view.s)));
+    const bb = {};
+    label(`${a.n}${v.n}̂${b.n} = ${fmt(Math.abs(deg(d)), 1)}°`, L.x, L.y + 5, {
+      sz: 12.5, al: 'center', box: true, boxLine: rgba(T.hudRGB, 0.45), col: T.hudRGB, font: T.hudFont, bb
+    });
+    o._bb = bb.v;
+  }
+}
+
+function arrowHead(x, y, a, s = 6.5) {
+  ctx.beginPath();
+  ctx.moveTo(x - s * Math.cos(a - 0.45), y - s * Math.sin(a - 0.45));
+  ctx.lineTo(x, y);
+  ctx.lineTo(x - s * Math.cos(a + 0.45), y - s * Math.sin(a + 0.45));
+  ctx.stroke();
+}
+
+// ---------- instrumentos redesenhados (Estúdio Escuro: vidro fumado e metal escuro) ----------
+function drawClose() {
+  for (const b of closeBtns()) {
+    const S = W2S(b.p), r = isTouchUI() ? 12 : 9.5, d = r * 0.36;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
+    ctx.beginPath(); ctx.arc(S.x, S.y, r, 0, TAU);
+    ctx.fillStyle = '#182030'; ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(251, 113, 133, 0.55)'; ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(S.x - d, S.y - d); ctx.lineTo(S.x + d, S.y + d);
+    ctx.moveTo(S.x + d, S.y - d); ctx.lineTo(S.x - d, S.y + d);
+    ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.strokeStyle = T.hint; ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function compassDisc(x, y, R0, lapis) {
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.55)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
+  ctx.beginPath(); ctx.arc(x, y, R0, 0, TAU);
+  ctx.fillStyle = 'rgba(18, 25, 38, 0.95)'; ctx.fill();
+  ctx.shadowColor = 'transparent';
+  const ringCol = lapis ? rgba(T.cores[cor][1], 0.96) : '#94a3b8';
+  ctx.lineWidth = 2; ctx.strokeStyle = ringCol; ctx.stroke();
+
+  if (lapis) {
+    ctx.beginPath(); ctx.arc(x, y, R0 * 0.56, 0, TAU);
+    ctx.fillStyle = rgba(T.cores[cor][1], 0.18); ctx.fill();
+    ctx.lineWidth = 1.25; ctx.strokeStyle = rgba(T.cores[cor][1], 0.72); ctx.stroke();
+  } else {
+    const t = R0 * 0.45;
+    ctx.beginPath();
+    ctx.moveTo(x - t, y); ctx.lineTo(x - 3.5, y);
+    ctx.moveTo(x + 3.5, y); ctx.lineTo(x + t, y);
+    ctx.moveTo(x, y - t); ctx.lineTo(x, y - 3.5);
+    ctx.moveTo(x, y + 3.5); ctx.lineTo(x, y + t);
+    ctx.lineWidth = 1.2; ctx.strokeStyle = '#cbd5e1'; ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(x, y, 2.4, 0, TAU);
+  ctx.fillStyle = lapis ? ringCol : '#e2e8f0'; ctx.fill();
+  ctx.restore();
+}
+
+function drawCompass(live) {
+  if (!C.on) return;
+  const s = view.s, g = compGeom(), P0 = W2S(C.P), rp = C.r * s, dR = g.dR * s, h = g.h * s;
+  const x0 = g.x0 * s, x1 = g.x1 * s;
+  ctx.save();
+  ctx.globalAlpha = live ? 1 : 0.34;
+  ctx.translate(P0.x, P0.y); ctx.rotate(-C.a);
+
+  // corpo da barra metálica anodizada escura
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.52)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
+  const grad = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+  grad.addColorStop(0, 'rgba(42, 54, 74, 0.94)');
+  grad.addColorStop(1, 'rgba(21, 28, 41, 0.94)');
+  rr(x0, -h / 2, x1 - x0, h, h * 0.42);
+  ctx.fillStyle = grad; ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)'; ctx.stroke();
+  ctx.restore();
+
+  // marcas subtis de precisão em ciano
+  ctx.save();
+  rr(x0, -h / 2, x1 - x0, h, h * 0.42);
+  ctx.clip();
+  ctx.strokeStyle = 'rgba(56, 232, 255, 0.28)'; ctx.lineWidth = 1;
+  for (let x = dR + 8; x < x1 - 10; x += 10) {
+    ctx.beginPath(); ctx.moveTo(x, -h / 2); ctx.lineTo(x, -h / 2 + 4.5); ctx.stroke();
+  }
+  ctx.restore();
+
+  // calha deslizante escura
+  const sx0 = dR * 0.65, sx1 = x1 - 0.32 * s, sh = h * 0.32;
+  if (sx1 > sx0 + 6) {
+    rr(sx0, -sh / 2, sx1 - sx0, sh, sh / 2);
+    ctx.fillStyle = '#0b0f17'; ctx.fill();
+    ctx.strokeStyle = 'rgba(100, 116, 139, 0.65)'; ctx.lineWidth = 1.1; ctx.stroke();
+  }
+
+  compassDisc(0, 0, dR, false);
+  compassDisc(rp, 0, dR, true);
+
+  // indicadores subtis de gesto
+  if (live && tool === 'compasso' && !act) {
+    ctx.strokeStyle = 'rgba(56, 232, 255, 0.78)'; ctx.lineWidth = 1.7; ctx.lineCap = 'round';
+    const y = -h / 2 - 9, L = Math.min(24, Math.max(10, rp - 2 * dR - 8));
+    if (L >= 10) {
+      ctx.beginPath(); ctx.moveTo(rp - dR - 5, y); ctx.lineTo(rp - dR - 5 - L, y); ctx.stroke();
+      arrowHead(rp - dR - 5 - L, y, Math.PI, 5.5);
+    }
+    ctx.beginPath(); ctx.moveTo(rp + dR + 5, y); ctx.lineTo(rp + dR + 27, y); ctx.stroke();
+    arrowHead(rp + dR + 27, y, 0, 5.5);
+    const ra = dR + 9;
+    ctx.strokeStyle = 'rgba(251, 113, 133, 0.82)';
+    ctx.beginPath(); ctx.arc(rp, 0, ra, 0.25 * Math.PI, 0.75 * Math.PI); ctx.stroke();
+    arrowHead(rp + ra * Math.cos(0.75 * Math.PI), ra * Math.sin(0.75 * Math.PI), 0.75 * Math.PI + Math.PI / 2, 5.5);
+  }
+  ctx.restore();
+  if (live) drawHud(g, P0, h);
+}
+
+function drawHud(g, P0, h) {
+  const Q0 = W2S(g.Q);
+  const dx = Q0.x - P0.x, dy = Q0.y - P0.y, L = Math.hypot(dx, dy) || 1;
+  let nx = -dy / L, ny = dx / L;
+  if (ny > 0 || (Math.abs(ny) < 1e-6 && nx > 0)) { nx = -nx; ny = -ny; }
+  const off = h / 2 + 18, a = P(P0.x + nx * off, P0.y + ny * off), b = P(Q0.x + nx * off, Q0.y + ny * off);
+
+  ctx.save();
+  ctx.strokeStyle = rgba(T.hudRGB, 0.55); ctx.lineWidth = 1.2;
+  ctx.setLineDash([2.5, 3]);
+  ctx.beginPath();
+  ctx.moveTo(P0.x + nx * (h / 2 + 4), P0.y + ny * (h / 2 + 4)); ctx.lineTo(a.x + nx * 4, a.y + ny * 4);
+  ctx.moveTo(Q0.x + nx * (h / 2 + 4), Q0.y + ny * (h / 2 + 4)); ctx.lineTo(b.x + nx * 4, b.y + ny * 4);
+  ctx.stroke(); ctx.setLineDash([]);
+
+  ctx.shadowColor = 'rgba(56, 232, 255, 0.55)'; ctx.shadowBlur = T.hudBlur || 10;
+  ctx.strokeStyle = T.hud; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  const ux = dx / L, uy = dy / L;
+  arrowHead(a.x, a.y, Math.atan2(-uy, -ux), 6);
+  arrowHead(b.x, b.y, Math.atan2(uy, ux), 6);
+
+  ctx.shadowBlur = 0; ctx.lineWidth = 1;
+  for (let k = 1; k < C.r - 1e-6; k++) {
+    const f = k / C.r, x = a.x + (b.x - a.x) * f, y = a.y + (b.y - a.y) * f;
+    ctx.beginPath(); ctx.moveTo(x - nx * 3.5, y - ny * 3.5); ctx.lineTo(x + nx * 3.5, y + ny * 3.5); ctx.stroke();
+  }
+
+  // pill digital luminosa
+  const lines = [`r = ${fmt(C.r, 2)} cm`];
+  if (act && act.kind === 'cDraw') lines.push(`arco ${fmt(deg(act.max - act.min), 0)}°`);
+  const fs = isTouchUI() ? 13 : 12.5;
+  ctx.font = `700 ${fs}px ${T.hudFont}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const w = Math.max(...lines.map(t => ctx.measureText(t).width)) + 18, hh = lines.length * (fs + 4) + 8;
+  const cx = (a.x + b.x) / 2 + nx * (hh / 2 + 9), cy = (a.y + b.y) / 2 + ny * (hh / 2 + 9);
+
+  ctx.shadowColor = 'rgba(56, 232, 255, 0.25)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 2;
+  ctx.fillStyle = T.hudBg; rr(cx - w / 2, cy - hh / 2, w, hh, 8); ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.lineWidth = 1.3; ctx.strokeStyle = rgba(T.hudRGB, 0.55); ctx.stroke();
+  ctx.fillStyle = T.hudText;
+  lines.forEach((t, i) => ctx.fillText(t, cx, cy - hh / 2 + 4 + (fs + 4) * (i + 0.5)));
+  ctx.restore();
+}
+
+function rotIcon(x, y, r) {
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
+  ctx.fillStyle = 'rgba(17, 24, 39, 0.9)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)'; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y, r * 0.52, -0.3 * Math.PI, 1.25 * Math.PI);
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.stroke();
+  const a = 1.25 * Math.PI;
+  arrowHead(x + r * 0.52 * Math.cos(a), y + r * 0.52 * Math.sin(a), a + Math.PI / 2, 4.5);
+  ctx.restore();
+}
+
+function drawRuler(live) {
+  if (!R.on) return;
+  const s = view.s, o = W2S(R.o), L = R.L * s, W = R.W * s;
+  ctx.save();
+  ctx.globalAlpha = live ? 1 : 0.34;
+  ctx.translate(o.x, o.y); ctx.rotate(-R.a);
+
+  // corpo acrílico em vidro fumado
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.5)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 4;
+  const grad = ctx.createLinearGradient(0, -W, 0, 0);
+  grad.addColorStop(0, 'rgba(30, 41, 59, 0.72)');
+  grad.addColorStop(0.7, 'rgba(23, 33, 50, 0.64)');
+  grad.addColorStop(1, 'rgba(37, 73, 128, 0.54)');
+  rr(0, -W, L, W, 4);
+  ctx.fillStyle = grad; ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)'; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.restore();
+
+  // reflexo especular subtil no topo
+  ctx.beginPath(); ctx.moveTo(6, -W + 5); ctx.lineTo(L - 6, -W + 5);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)'; ctx.lineWidth = 1.2; ctx.stroke();
+
+  // aresta de traçado azul luminosa
+  ctx.save();
+  ctx.shadowColor = 'rgba(96, 165, 250, 0.55)'; ctx.shadowBlur = 8;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(L, 0);
+  ctx.strokeStyle = T.rEdge; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.stroke();
+  ctx.restore();
+
+  const hr = Math.max(8, Math.min(0.32 * s, W * 0.35));
+  rotIcon(0.9 * s, -W / 2, hr);
+  rotIcon(L - 0.9 * s, -W / 2, hr);
+
+  // pega para esticar/encolher
+  const gw = Math.max(0.55 * s, isTouchUI() ? 20 : 17), gh = W * 0.64;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.45)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 1;
+  rr(L + 1, -W / 2 - gh / 2, gw, gh, 6);
+  ctx.fillStyle = 'rgba(20, 29, 44, 0.94)'; ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.52)'; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(L + 5, -W / 2); ctx.lineTo(L + gw - 3, -W / 2);
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.stroke();
+  arrowHead(L + 5, -W / 2, Math.PI, 4.2); arrowHead(L + gw - 3, -W / 2, 0, 4.2);
+  ctx.restore();
+
+  ctx.font = `500 ${Math.max(10.5, Math.min(13.5, W * 0.28))}px ${T.uiFont}`;
+  ctx.fillStyle = 'rgba(203, 213, 225, 0.46)';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('régua não graduada', L / 2, -W / 2);
+  ctx.restore();
+}
+
+function drawEls(els, progress) {
+  const n = els.length;
+  els.forEach((e, i) => {
+    const raw = clamp(progress * n - i, 0, 1); if (raw <= 0) return;
+    const f = easeOut(raw);
+    const col = e.col || T.cores[1][1];
+    ctx.save();
+    if (e.clip) regionClip(e.clip);
+    if (e.k === 'reg') {
+      regionClip(e.parts);
+      ctx.fillStyle = rgba(col, (e.a || 0.24) * f);
+      ctx.fillRect(0, 0, cw, ch);
+    } else if (e.k === 'circ') {
+      const S = W2S(e.c), r = e.r * view.s;
+      if (e.fill) {
+        ctx.beginPath(); ctx.arc(S.x, S.y, r, 0, TAU);
+        ctx.fillStyle = rgba(col, e.fill * f); ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(S.x, S.y, r, -Math.PI / 2, -Math.PI / 2 + TAU * f);
+      stroke(col, e.w || 2.4, e.dash);
+    } else if (e.k === 'line') {
+      const d = nrm(sub(e.q, e.p)); let a, b;
+      if (e.type === 'seg') { a = e.p; b = add(e.p, mul(sub(e.q, e.p), f)); }
+      else if (e.type === 'ray') { a = e.p; b = add(e.p, mul(d, 400 * f * f + 0.01)); }
+      else { const m = e.m || mid(e.p, e.q); a = sub(m, mul(d, 400 * f * f + 0.01)); b = add(m, mul(d, 400 * f * f + 0.01)); }
+      const A = W2S(a), B = W2S(b);
+      ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y);
+      stroke(col, e.w || 2.4, e.dash);
+    } else if (e.k === 'pt' && raw >= 0.85) {
+      const S = W2S(e.p);
+      ctx.beginPath(); ctx.arc(S.x, S.y, 5.5, 0, TAU);
+      ctx.fillStyle = rgba(col, 1); ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = T.halo; ctx.stroke();
+      if (e.n) label(e.n, S.x + 8, S.y - 8, { b: true, col, sz: isTouchUI() ? 16 : 17 });
+    } else if (e.k === 'ring' && raw >= 0.85) {
+      const S = W2S(e.p);
+      ctx.beginPath(); ctx.arc(S.x, S.y, 11, 0, TAU); stroke(col, 2.5);
+    } else if (e.k === 'ra' && raw >= 0.85) {
+      const u = mul(nrm(sub(e.a, e.v)), 0.35), w = mul(nrm(sub(e.b, e.v)), 0.35);
+      const A = W2S(add(e.v, u)), B = W2S(add(add(e.v, u), w)), Cq = W2S(add(e.v, w));
+      ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.lineTo(Cq.x, Cq.y); stroke(col, 1.6);
+    }
+    ctx.restore();
+  });
+}
+function prog(t0, dur = 1200) { return clamp((performance.now() - t0) / dur, 0, 1); }
+
+let clean = false;
+function draw() {
+  if (!cw) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = T.bg; ctx.fillRect(0, 0, cw, ch);
+  if (opt.grid) drawGrid();
+
+  // regiões pintadas
+  for (const o of objs) {
+    if (o.t === 'ci' && o.fill && o.full) {
+      const S = W2S(o.c); ctx.beginPath(); ctx.arc(S.x, S.y, o.r * view.s, 0, TAU);
+      ctx.fillStyle = rgba(colOf(o), T.fillA); ctx.fill();
+    } else if (o.t === 'hp') {
+      ctx.save(); halfClip(o.p, o.q, o.side);
+      ctx.fillStyle = rgba(colOf(o), T.fillA); ctx.fillRect(0, 0, cw, ch); ctx.restore();
+    } else if (o.t === 'pnt') {
+      const c = paintCanvas(o), A = W2S(P(o.x0, o.y1));
+      ctx.save(); ctx.globalAlpha = T.fillA * 1.45; ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(c, A.x, A.y, o.nx * o.h * view.s, o.ny * o.h * view.s);
+      ctx.restore();
+    }
+  }
+
+  let animando = false;
+  if (mode === 'desc' && locOn) { const p = prog(locT); drawEls(DESC[di].locus(), p); animando = p < 1; }
+  if (mode === 'prob' && solOn) { const p = prog(solT, 2000); drawEls(PROBS[pi].sol(), p); animando = p < 1; }
+
+  // linhas e arcos (dados fixos primeiro)
+  for (const f of [true, false]) {
+    for (const o of objs) {
+      if (!!o.fixed !== f) continue;
+      if (o.t === 'ln') drawLn(o);
+      else if (o.t === 'ci') drawCi(o);
+    }
+  }
+
+  // realce de troço para Tracejar
+  if (pieceHi && tool === 'tracejar' && !act && !clean) {
+    const { o, iv } = pieceHi;
+    if (o.t === 'ln') linePath(lnPt(o, iv[0]), lnPt(o, iv[1]), 'seg');
+    else arcPath(o.c, o.r, iv[0], iv[1]);
+    ctx.save(); ctx.globalAlpha = 0.28; ctx.lineCap = 'round'; stroke(T.hudRGB, 8); ctx.restore();
+  }
+
+  // pré-visualizações de traçado
+  if (act && act.kind === 'cDraw') {
+    arcPath(C.P, C.r, C.a0 + act.min, C.a0 + act.max);
+    stroke(T.cores[cor][1], 2, penDash);
+  }
+  if (act && (act.kind === 'rDraw' || act.kind === 'rQuick') && act.pa && act.pb) {
+    linePath(act.pa, act.pb, rKind === 'line' ? 'line' : 'seg');
+    stroke(T.cores[cor][1], 2, rKind === 'line' || penDash);
+    if (rKind === 'line' && !penDash) { linePath(act.pa, act.pb, 'seg'); stroke(T.cores[cor][1], 2); }
+  }
+
+  // pontos da descoberta
+  if (mode === 'desc') {
+    const D = DESC[di];
+    for (const p of dpts) {
+      const r = D.test(p), S = W2S(p);
+      ctx.beginPath(); ctx.arc(S.x, S.y, 4.4, 0, TAU);
+      ctx.fillStyle = rgba(r.ok ? T.ok : T.ko, 1); ctx.fill();
+      ctx.lineWidth = 1.6; ctx.strokeStyle = T.halo; ctx.stroke();
+    }
+    const pr = act && act.kind === 'probe' ? act.w : (!act && tool === 'ponto' && hover && hover.mouse ? S2W(hover) : null);
+    if (pr) drawProbe(pr, D);
+  }
+
+  for (const o of objs) if (o.t === 'ms') drawMs(o);
+  for (const o of objs) if (o.t === 'pt') drawPt(o);
+
+  // realce de encaixe (snap)
+  if (snapHi && !clean) {
+    const S = W2S(snapHi);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(S.x, S.y, 9.5, 0, TAU);
+    ctx.fillStyle = rgba(T.hudRGB, 0.12); ctx.fill();
+    ctx.strokeStyle = T.hud; ctx.lineWidth = 2; ctx.stroke();
+    if (snapHi.ix) {
+      ctx.beginPath(); ctx.moveTo(S.x - 4, S.y - 4); ctx.lineTo(S.x + 4, S.y + 4);
+      ctx.moveTo(S.x + 4, S.y - 4); ctx.lineTo(S.x - 4, S.y + 4); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  const live = ['mover', 'compasso', 'regua'].includes(tool);
+  if (!clean) {
+    drawRuler(live || tool === 'lapis' || tool === 'lapisT');
+    drawCompass(live || tool === 'lapis' || tool === 'lapisT');
+    drawClose();
+    drawLoupe();
+  }
+  if (animando) req();
+}
+
+// ---------- lupa tátil ----------
+let loupe = null, lcv = null;
+function drawLoupe() {
+  if (!loupe || pinch || !act || act.kind === 'pan') return;
+  const tm = isTouchUI(), Rl = tm ? 54 : 62, Z = 2, sp = loupe, gap = tm ? 46 : 52;
+  let cx = sp.x, cy = sp.y - Rl - gap;
+  if (cy < Rl + 6) { cy = clamp(sp.y, Rl + 6, ch - Rl - 6); cx = sp.x + (sp.x < cw / 2 ? 1 : -1) * (Rl + gap); }
+  cx = clamp(cx, Rl + 6, cw - Rl - 6);
+  const half = Rl / Z, n = Math.ceil(2 * half * dpr);
+  if (!lcv) lcv = document.createElement('canvas');
+  if (lcv.width !== n) { lcv.width = n; lcv.height = n; }
+  const g = lcv.getContext('2d');
+  g.fillStyle = T.bg; g.fillRect(0, 0, n, n);
+  g.drawImage(cv, (sp.x - half) * dpr, (sp.y - half) * dpr, n, n, 0, 0, n, n);
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.65)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 4;
+  ctx.beginPath(); ctx.arc(cx, cy, Rl, 0, TAU); ctx.fillStyle = T.bg; ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.clip();
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(lcv, 0, 0, n, n, cx - Rl, cy - Rl, 2 * Rl, 2 * Rl);
+  ctx.strokeStyle = T.hint; ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(cx - 9, cy); ctx.lineTo(cx - 3, cy); ctx.moveTo(cx + 3, cy); ctx.lineTo(cx + 9, cy);
+  ctx.moveTo(cx, cy - 9); ctx.lineTo(cx, cy - 3); ctx.moveTo(cx, cy + 3); ctx.lineTo(cx, cy + 9);
+  ctx.stroke();
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(cx, cy, Rl, 0, TAU); ctx.lineWidth = 2.4; ctx.strokeStyle = T.hud; ctx.stroke();
+}
+
+function copyImage() {
+  clean = true; draw();
+  const blobP = new Promise(res => cv.toBlob(res, 'image/png'));
+  clean = false; draw();
+  const download = () => blobP.then(b => {
+    if (!b) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = 'lugares-geometricos.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    note('Imagem descarregada (lugares-geometricos.png).');
+  });
+  try {
+    if (!navigator.clipboard || !window.ClipboardItem) throw 0;
+    navigator.clipboard.write([new ClipboardItem({ 'image/png': blobP })])
+      .then(() => note('Imagem copiada para a área de transferência. Cola com Ctrl+V.'), download);
+  } catch (e) { download(); }
+}
+
+function req() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); }
+
+function drawProbe(p, D) {
+  const r = D.test(p), col = r.ok ? T.ok : T.ko, S = W2S(p);
+  for (const [a, b, t] of r.segs) {
+    const A = W2S(a), B = W2S(b);
+    ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y);
+    ctx.strokeStyle = rgba(col, 0.85); ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
+    const m = mid(A, B);
+    label(t, m.x, m.y - 7, { sz: 12, al: 'center', box: true, boxLine: rgba(col, 0.45), col, font: T.hudFont });
+  }
+  if (r.feet) for (const f of r.feet) {
+    const F = W2S(f); ctx.beginPath(); ctx.arc(F.x, F.y, 2.8, 0, TAU); ctx.fillStyle = rgba(col, 1); ctx.fill();
+  }
+  ctx.beginPath(); ctx.arc(S.x, S.y, 6.2, 0, TAU);
+  ctx.fillStyle = rgba(col, 0.22); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = rgba(col, 1); ctx.stroke();
+  label(r.ok ? '✓' : '✗', S.x + 11, S.y + 17, { sz: 16, b: true, col, font: T.uiFont });
+}
+
+// ---------- notas ----------
+const HINT = {
+  mover: 'Arrasta os pontos que marcaste ou o fundo para deslocar a folha. Roda do rato ou dois dedos para ampliar.',
+  ponto: 'Clica para marcar um ponto. Perto de uma interseção ou de uma linha, encaixa exatamente lá.',
+  regua: 'Posiciona a régua: arrasta para mover, roda nas pegas ↻ ou estica em ⟷. Arrastar entre dois pontos alinha-a automaticamente.',
+  lapis: 'Arrasta ao longo da aresta azul da régua ou diretamente de um ponto para outro. Passar sobre a régua/compasso controla-os.',
+  lapisT: 'Lápis tracejado: arrasta ao longo da aresta azul da régua ou entre dois pontos para traçar a tracejado.',
+  compasso: 'Clica num ponto para fixar a ponta seca. Arrasta o bico na calha para abrir ou à volta para traçar arcos.',
+  medir: 'Clica em dois pontos para medir a distância entre eles.',
+  medirA: 'Clica em três pontos (o segundo é o vértice do ângulo).',
+  pintar: 'Clica numa região para a pintar até às linhas que a limitam. Clica novamente para remover a tinta.',
+  tracejar: 'Clica num troço de linha ou arco para o alternar entre cheio e tracejado.',
+  apagar: 'Clica num objeto que construíste para o apagar.'
+};
+const HINT_DESC = 'Clica para marcar pontos que cumpram a condição. Observa as distâncias em tempo real junto ao ponteiro.';
+
+function note(t, warn) {
+  noteTmp = t ? { t, warn } : null;
+  clearTimeout(noteTimer);
+  if (t) noteTimer = setTimeout(() => { noteTmp = null; showNote(); }, 4000);
+  showNote();
+}
+function showNote() {
+  const el = $('note'); if (!el) return;
+  let t = noteTmp ? noteTmp.t : (mode === 'desc' && tool === 'ponto' ? HINT_DESC : (tool === 'medir' && mKind === 'a' ? HINT.medirA : HINT[tool]));
+  if (isTouchUI() && !noteTmp) t = t.replace(/Clica/g, 'Toca').replace(/clica/g, 'toca').replace('Roda do rato ou dois dedos', 'Dois dedos');
+  el.textContent = t;
+  el.classList.toggle('av', !!(noteTmp && noteTmp.warn));
+}
+
+// ---------- ações das ferramentas ----------
+function addPointAt(w, sp, tol) {
+  const c = snapAt(sp, tol);
+  if (c && c.pt) { note(`Já existe o ponto ${c.pt.n}.`); return; }
+  let p = c ? P(c.x, c.y) : null;
+  if (!p) { const nc = nearestCurve(sp, tol); if (nc) p = nc.q; }
+  if (!p) p = w;
+  pushU(); objs.push(mkPt(p.x, p.y, nextName(), { col: cor })); commit();
+}
+function measureTap(w, sp, tol) {
+  const c = snapAt(sp, tol);
+  if (!c) { note('Clica num ponto ou numa interseção.', true); return; }
+  let pt = c.pt;
+  if (!pt) { pushU(); pt = mkPt(c.x, c.y, nextName(), { col: cor }); objs.push(pt); dirty(); }
+  if (msSel.includes(pt.id) && !(mKind === 'a' && msSel.length === 2 && msSel[0] === pt.id)) {
+    note('Esse ponto já está selecionado.'); return;
+  }
+  msSel.push(pt.id);
+  const need = mKind === 'd' ? 2 : 3;
+  if (msSel.length === need) {
+    pushU();
+    objs.push(mKind === 'd'
+      ? { id: uid++, t: 'ms', k: 'd', a: msSel[0], b: msSel[1] }
+      : { id: uid++, t: 'ms', k: 'a', a: msSel[0], v: msSel[1], b: msSel[2] });
+    msSel = [];
+  }
+  commit();
+}
+
+// ---------- balde de tinta otimizado (scanline + dilatação só na fronteira) ----------
+const paintCache = new WeakMap();
+function paintAt(w) {
+  const va = S2W(P(0, ch)), vb = S2W(P(cw, 0));
+  let x0 = va.x, x1 = vb.x, y0 = va.y, y1 = vb.y;
+  const ext = (x, y, m) => { x0 = Math.min(x0, x - m); x1 = Math.max(x1, x + m); y0 = Math.min(y0, y - m); y1 = Math.max(y1, y + m); };
+  for (const o of objs) {
+    if (o.t === 'pt') ext(o.x, o.y, 1);
+    else if (o.t === 'ln' && o.k === 'seg') { ext(o.p.x, o.p.y, 1); ext(o.q.x, o.q.y, 1); }
+    else if (o.t === 'ci') ext(o.c.x, o.c.y, o.r + 1);
+  }
+  let h = 1 / (view.s * Math.min(dpr, 1.25));
+  let nx = Math.ceil((x1 - x0) / h), ny = Math.ceil((y1 - y0) / h);
+  const MAX = 750000; // ~7x mais leve e rápido mantendo excelente nitidez
+  if (nx * ny > MAX) { h *= Math.sqrt(nx * ny / MAX); nx = Math.ceil((x1 - x0) / h); ny = Math.ceil((y1 - y0) / h); }
+  const sx = Math.floor((w.x - x0) / h), sy = Math.floor((y1 - w.y) / h);
+  if (sx < 0 || sy < 0 || sx >= nx || sy >= ny) return null;
+
+  const oc = document.createElement('canvas'); oc.width = nx; oc.height = ny;
+  const g = oc.getContext('2d', { willReadFrequently: true });
+  g.setTransform(1 / h, 0, 0, -1 / h, -x0 / h, y1 / h);
+  g.lineWidth = 2.1 * h; g.strokeStyle = '#000'; g.lineCap = 'round';
+  for (const o of objs) {
+    if (o.t === 'ln') {
+      let p = o.p, q = o.q;
+      if (o.k !== 'seg') { const d = nrm(sub(q, p)); q = add(p, mul(d, 3000)); if (o.k === 'line') p = sub(p, mul(d, 3000)); }
+      g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke();
+    } else if (o.t === 'ci') {
+      if (o.full) { g.beginPath(); g.arc(o.c.x, o.c.y, o.r, 0, TAU); g.stroke(); }
+      else for (const [s0, e0] of o.iv) { g.beginPath(); g.arc(o.c.x, o.c.y, o.r, s0, e0); g.stroke(); }
+    }
+  }
+
+  const d = g.getImageData(0, 0, nx, ny).data, N = nx * ny, wall = new Uint8Array(N);
+  for (let i = 0; i < N; i++) if (d[(i << 2) + 3] > 60) wall[i] = 1;
+  const k0 = sy * nx + sx;
+  if (wall[k0]) return 'linha';
+
+  // Scanline flood-fill + recolha direta da fronteira
+  const fill = new Uint8Array(N);
+  const stack = [sx, sy];
+  const border1 = [];
+  let edge = false;
+
+  while (stack.length) {
+    const y = stack.pop(), xStart = stack.pop();
+    const row = y * nx;
+    let xl = xStart;
+    while (xl > 0 && !wall[row + xl - 1] && !fill[row + xl - 1]) xl--;
+    let xr = xStart;
+    while (xr < nx - 1 && !wall[row + xr + 1] && !fill[row + xr + 1]) xr++;
+    if (xl === 0 || xr === nx - 1 || y === 0 || y === ny - 1) edge = true;
+
+    if (xl > 0 && wall[row + xl - 1] && !fill[row + xl - 1]) { fill[row + xl - 1] = 2; border1.push(row + xl - 1); }
+    if (xr < nx - 1 && wall[row + xr + 1] && !fill[row + xr + 1]) { fill[row + xr + 1] = 2; border1.push(row + xr + 1); }
+
+    let spanUp = false, spanDn = false;
+    for (let x = xl; x <= xr; x++) {
+      const k = row + x;
+      fill[k] = 1;
+      if (y > 0) {
+        const ku = k - nx;
+        if (!wall[ku] && !fill[ku]) { if (!spanUp) { stack.push(x, y - 1); spanUp = true; } }
+        else { spanUp = false; if (wall[ku] && !fill[ku]) { fill[ku] = 2; border1.push(ku); } }
+      }
+      if (y < ny - 1) {
+        const kd = k + nx;
+        if (!wall[kd] && !fill[kd]) { if (!spanDn) { stack.push(x, y + 1); spanDn = true; } }
+        else { spanDn = false; if (wall[kd] && !fill[kd]) { fill[kd] = 2; border1.push(kd); } }
+      }
+    }
+  }
+
+  // 2.º anel de dilatação só nos vizinhos da fronteira (evita varrimento completo de N píxeis)
+  for (let idx = 0; idx < border1.length; idx++) {
+    const k = border1[idx], i = k % nx;
+    if (i > 0 && wall[k - 1] && !fill[k - 1]) fill[k - 1] = 1;
+    if (i < nx - 1 && wall[k + 1] && !fill[k + 1]) fill[k + 1] = 1;
+    if (k >= nx && wall[k - nx] && !fill[k - nx]) fill[k - nx] = 1;
+    if (k < N - nx && wall[k + nx] && !fill[k + nx]) fill[k + nx] = 1;
+  }
+
+  const runs = [];
+  for (let j = 0; j < ny; j++) {
+    const row = j * nx;
+    let st0 = -1;
+    for (let i = 0; i <= nx; i++) {
+      const on = i < nx && fill[row + i] > 0;
+      if (on && st0 < 0) st0 = i;
+      else if (!on && st0 >= 0) { runs.push([j, st0, i - 1]); st0 = -1; }
+    }
+  }
+  return { x0, y1, h, nx, ny, runs, edge };
+}
+
+function paintHas(o, w) {
+  const i = Math.floor((w.x - o.x0) / o.h), j = Math.floor((o.y1 - w.y) / o.h);
+  if (i < 0 || j < 0 || i >= o.nx || j >= o.ny) return false;
+  for (const [y, a0, b0] of o.runs) {
+    if (y === j && i >= a0 && i <= b0) return true;
+    if (y > j) break;
+  }
+  return false;
+}
+function paintCanvas(o) {
+  const key = o.runs;
+  let entry = paintCache.get(key);
+  if (entry && entry.col === o.col) return entry.c;
+  const c = document.createElement('canvas'); c.width = o.nx; c.height = o.ny;
+  const g = c.getContext('2d'); g.fillStyle = rgba(colOf(o), 1);
+  for (const [y, a0, b0] of o.runs) g.fillRect(a0, y, b0 - a0 + 1, 1);
+  paintCache.set(key, { col: o.col, c });
+  return c;
+}
+function paintTap(w) {
+  const ex = [...objs].reverse().find(o => o.t === 'pnt' && paintHas(o, w));
+  if (ex) { pushU(); objs = objs.filter(o => o !== ex); commit(); note('Tinta removida desta região.'); return; }
+  const r = paintAt(w);
+  if (r === 'linha') { note('Clica dentro da região, não em cima de uma linha.', true); return; }
+  if (!r) return;
+  pushU(); objs.push(Object.assign({ id: uid++, t: 'pnt', col: cor }, r)); commit();
+  if (r.edge) note('Esta região não está fechada: a tinta foi até à margem da folha.', true);
+}
+function eraseTap(w, sp, tol) {
+  const c = snapAt(sp, tol, c => c.pt && !c.pt.fixed);
+  if (c) { pushU(); const id = c.pt.id; objs = objs.filter(o => o.id !== id && !(o.t === 'ms' && (o.a === id || o.b === id || o.v === id))); commit(); return; }
+  const m = objs.find(o => o.t === 'ms' && o._bb && sp.x >= o._bb[0] && sp.x <= o._bb[0] + o._bb[2] && sp.y >= o._bb[1] && sp.y <= o._bb[1] + o._bb[3]);
+  if (m) { pushU(); objs = objs.filter(o => o !== m); commit(); return; }
+  const nc = nearestCurve(sp, tol, o => !o.fixed);
+  if (nc) { pushU(); objs = objs.filter(o => o !== nc.o); commit(); return; }
+  const rg = [...objs].reverse().find(o => o.t === 'pnt' && paintHas(o, w));
+  if (rg) { pushU(); objs = objs.filter(o => o !== rg); commit(); return; }
+  const f = objs.filter(o => o.t === 'ci' && o.fill && dist(w, o.c) < o.r).sort((a, b) => a.r - b.r)[0];
+  if (f) { pushU(); f.fill = false; commit(); return; }
+  const hp = objs.find(o => o.t === 'hp' && Math.sign(crs(sub(o.q, o.p), sub(w, o.p))) === o.side);
+  if (hp) { pushU(); objs = objs.filter(o => o !== hp); commit(); return; }
+  note('Aqui não há nada que possas apagar.', true);
+}
+function toggleLine(sp, tol) {
+  const nc = nearestCurve(sp, tol, o => o.t === 'ln' && !o.fixed);
+  if (!nc) return false;
+  pushU(); nc.o.k = nc.o.k === 'seg' ? 'line' : 'seg';
+  note(nc.o.k === 'line' ? 'O segmento foi prolongado: agora é uma reta.' : 'A reta voltou a ser um segmento.');
+  commit(); return true;
+}
+function tap(w, sp, tol) {
+  const now = performance.now(), dbl = now - lastTap.t < 380 && Math.hypot(sp.x - lastTap.x, sp.y - lastTap.y) < 24;
+  lastTap = { t: dbl ? 0 : now, x: sp.x, y: sp.y };
+  if ((tool === 'mover' || tool === 'ponto') && mode !== 'desc') {
+    const c = snapAt(sp, tol, q => q.pt);
+    if (c) {
+      pushU(); c.pt.shape = ((c.pt.shape || 0) + 1) % SHN.length;
+      note(`O ponto ${c.pt.n || ''} passou a ${SHN[c.pt.shape]}. Clica outra vez para mudar a forma.`);
+      commit(); return;
+    }
+  }
+  if (dbl && ['mover', 'regua', 'lapis', 'lapisT'].includes(tool) && toggleLine(sp, tol)) return;
+  switch (tool) {
+    case 'ponto': if (mode === 'desc') placeDesc(w); else addPointAt(w, sp, tol); break;
+    case 'compasso': { const c = snapAt(sp, tol); showCompass(); C.P = c ? P(c.x, c.y) : w; commit(); break; }
+    case 'regua': if (!R.on) { showRuler(); R.o = sub(w, mul(dirv(R.a), R.L / 2)); req(); } break;
+    case 'medir': measureTap(w, sp, tol); break;
+    case 'pintar': paintTap(w); break;
+    case 'lapis': case 'lapisT':
+      note(R.on ? 'Encosta o lápis à aresta azul da régua e arrasta, ou arrasta de um ponto para outro.' : 'Arrasta de um ponto para outro para traçar, ou ativa «Mostrar régua».', true);
+      break;
+    case 'apagar': eraseTap(w, sp, tol); break;
+    case 'tracejar': {
+      const nc = nearestCurve(sp, tol, o => !o.fixed);
+      if (!nc) { note('Clica em cima de uma linha ou de um arco que traçaste.', true); break; }
+      pushU(); const iv = pieceAt(nc.o, nc.q), tm = (iv[0] + iv[1]) / 2;
+      togglePiece(nc.o, iv);
+      const d = !!nc.o.dash !== flipAt(nc.o, tm);
+      note(d ? 'Este troço passou a tracejado.' : 'Este troço passou a cheio.');
+      pieceHi = null; commit(); break;
+    }
+  }
+}
+function placeDesc(w) { pushU(); dpts.push(P(w.x, w.y)); saveSt(); renderPanel(); req(); }
+
+// ---------- ponteiro ----------
+const ptrs = new Map(); let pinch = null;
+const posOf = e => { const r = cv.getBoundingClientRect(); return P(e.clientX - r.left, e.clientY - r.top); };
+const tolOf = e => e.pointerType === 'touch' ? 22 : e.pointerType === 'pen' ? 16 : 12;
+
+cv.addEventListener('pointerdown', e => {
+  if (e.button === 2) {
+    if (e.pointerType === 'mouse' && !act && R.on && hitRuler(S2W(posOf(e)), tolOf(e) * 1.6, true)) {
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+      ptrs.set(e.pointerId, posOf(e)); tieStart(e);
+    }
+    return;
+  }
+  if (e.button > 2) return;
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  ptrs.set(e.pointerId, posOf(e));
+  loupe = e.pointerType !== 'mouse' && ptrs.size === 1 ? posOf(e) : null;
+  if (ptrs.size === 2) {
+    act = null; snapHi = null;
+    const [a, b] = [...ptrs.values()];
+    pinch = { d0: dist(a, b) || 1, m0: S2W(mid(a, b)), s0: view.s };
+    req(); return;
+  }
+  if (ptrs.size > 2) return;
+  down(e); armLong(e); if (loupe) req();
+});
+
+cv.addEventListener('pointermove', e => {
+  const sp = posOf(e);
+  if (ptrs.has(e.pointerId)) { ptrs.set(e.pointerId, sp); if (e.pointerType !== 'mouse' && ptrs.size === 1) loupe = sp; }
+  if (pinch) {
+    if (ptrs.size < 2) return;
+    const [a, b] = [...ptrs.values()], m = mid(a, b);
+    view.s = clamp(pinch.s0 * dist(a, b) / pinch.d0, 6, 260);
+    view.ox = m.x - pinch.m0.x * view.s; view.oy = m.y + pinch.m0.y * view.s;
+    req(); return;
+  }
+  if (act) { move(e, sp); return; }
+  if (e.pointerType === 'mouse') { hover = sp; hover.mouse = true; hoverUpdate(sp, tolOf(e)); }
+});
+
+const endPtr = e => {
+  clearTimeout(longT);
+  const hadL = !!loupe; loupe = null;
+  const had = ptrs.has(e.pointerId); ptrs.delete(e.pointerId);
+  if (pinch) { if (ptrs.size === 0) pinch = null; return; }
+  if (had && act) up(e, posOf(e));
+  if (hadL) req();
+};
+cv.addEventListener('pointerup', endPtr);
+cv.addEventListener('pointercancel', e => {
+  clearTimeout(longT); loupe = null; ptrs.delete(e.pointerId);
+  if (ptrs.size === 0) pinch = null;
+  act = null; snapHi = null; req();
+});
+cv.addEventListener('pointerleave', e => {
+  if (e.pointerType === 'mouse' && !act) {
+    tmpTool(null); hover = null; snapHi = null; pieceHi = null; lastHoverSig = ''; req();
+  }
+});
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const sp = posOf(e), w = S2W(sp);
+  if (C.on && ['compasso', 'mover', 'lapis', 'lapisT'].includes(tool) && hitCompass(w, 12)) {
+    const step = e.shiftKey ? 1 : 0.1;
+    C.r = clamp(Math.round((C.r + (e.deltaY < 0 ? step : -step)) * 100) / 100, 0.3, 15);
+    C.r = Math.round(C.r * 10) / 10;
+    renderCtx(); req();
+    clearTimeout(wheelChk);
+    wheelChk = setTimeout(() => { checkG(); saveSt(); renderPanel(); }, 250);
+    return;
+  }
+  const k = Math.pow(1.0015, -e.deltaY), s = clamp(view.s * k, 6, 260);
+  view.ox = sp.x - w.x * s; view.oy = sp.y + w.y * s; view.s = s; req();
+}, { passive: false });
+
+let wheelChk = 0, longT = 0;
+
+function tieStart(e) {
+  const sp = posOf(e), w = S2W(sp), g = rulerGeom();
+  hover = null;
+  act = { sp0: sp, w0: w, last: sp, moved: true, tol: tolOf(e), kind: 'rTie', o0: P(R.o.x, R.o.y), t0: clamp(dot(sub(w, R.o), g.u), 0, R.L), A: null, B: null };
+  tieMove(w, sp); req();
+}
+function tieMove(w, sp) {
+  const a = act, g = rulerGeom();
+  const c = snapAt(sp, a.tol + 6, c => !a.A || dist(c, a.A) > 0.05);
+  if (!a.A) {
+    R.o = add(a.o0, sub(w, a.w0));
+    if (c) { a.A = P(c.x, c.y); a.tA = a.t0; R.o = sub(a.A, mul(g.u, a.tA)); }
+    snapHi = c || null; return;
+  }
+  const v = sub(c ? c : w, a.A);
+  if (len(v) > 0.3) {
+    let u = nrm(v); if (dot(u, g.u) < 0) u = mul(u, -1);
+    R.a = ang(u);
+    if (c) {
+      a.B = P(c.x, c.y);
+      const dB = dot(sub(a.B, a.A), u);
+      if (Math.min(a.tA, a.tA + dB) < 0.8) a.tA += 0.8 - Math.min(a.tA, a.tA + dB);
+      const hi = Math.max(a.tA, a.tA + dB);
+      if (hi > R.L - 0.8) R.L = Math.ceil(hi + 1);
+    } else a.B = null;
+    R.o = sub(a.A, mul(dirv(R.a), a.tA));
+  }
+  snapHi = c || a.A;
+}
+
+function down(e) {
+  const sp = posOf(e), w = S2W(sp), tol = tolOf(e);
+  hover = null;
+  act = { sp0: sp, w0: w, last: sp, moved: false, tol, kind: 'empty' };
+  { const b = hitClose(sp); if (b) { act.kind = 'close'; act.which = b.k; return; } }
+  const live = ['mover', 'compasso', 'regua'].includes(tool), pen = tool === 'lapis' || tool === 'lapisT';
+  if (live || pen) {
+    const hc = hitCompass(w, tol);
+    if (hc === 'slide') { Object.assign(act, { kind: 'cSlide', off: sub(compGeom().Q, w) }); return; }
+    if (hc === 'pivot') { Object.assign(act, { kind: 'cMove', off: sub(C.P, w) }); return; }
+    if (hc === 'bar') { Object.assign(act, { kind: 'cRot', a0: C.a, b0: ang(sub(w, C.P)) }); return; }
+  }
+  if (live || pen) {
+    const hr = hitRuler(w, pen ? tol * 1.6 : tol, pen);
+    if (hr === 'h1' || hr === 'h2') {
+      const g = rulerGeom(), piv = hr === 'h1' ? g.e : P(R.o.x, R.o.y);
+      Object.assign(act, { kind: 'rRot', piv, end: hr, a0: R.a, b0: ang(sub(w, piv)) }); return;
+    }
+    if (hr === 'len') { Object.assign(act, { kind: 'rLen', d0: R.L - dot(sub(w, R.o), rulerGeom().u) }); return; }
+    if (pen || tool === 'regua') { const c = snapAt(sp, tol); if (c) { Object.assign(act, { kind: pen ? 'rQuick' : 'rAlign', c0: P(c.x, c.y) }); return; } }
+    if (pen && hr) { const g = rulerGeom(); Object.assign(act, { kind: 'rDraw', t0: clamp(dot(sub(w, R.o), g.u), 0, R.L) }); return; }
+    if (hr) { Object.assign(act, { kind: 'rMove', o0: P(R.o.x, R.o.y) }); return; }
+  }
+  if (tool === 'mover') {
+    const c = snapAt(sp, tol, c => c.pt && (!c.pt.fixed || (c.pt.drag && mode === 'desc')));
+    if (c) {
+      const cs = cands().filter(q => q.pt !== c.pt && !(q.ix && dist(q, c.pt) < 1e-6));
+      Object.assign(act, { kind: 'dragPt', pt: c.pt, off: sub(c.pt, w), pushed: false, cs }); return;
+    }
+  }
+  if (tool === 'ponto' && mode === 'desc') { Object.assign(act, { kind: 'probe', w }); req(); return; }
+  if (tool === 'ponto') {
+    const c = snapAt(sp, tol, c => c.pt && !c.pt.fixed);
+    if (c) {
+      const cs = cands().filter(q => q.pt !== c.pt && !(q.ix && dist(q, c.pt) < 1e-6));
+      Object.assign(act, { kind: 'dragPt', pt: c.pt, off: sub(c.pt, w), pushed: false, cs }); return;
+    }
+    Object.assign(act, { kind: 'newPt' }); return;
+  }
+}
+function armLong(e) {
+  clearTimeout(longT);
+  if (e.pointerType === 'mouse' || !act || !['rMove', 'rDraw', 'rRot', 'rLen', 'empty'].includes(act.kind) || !R.on || !hitRuler(act.w0, act.tol * 1.6, true)) return;
+  const a0 = act;
+  longT = setTimeout(() => {
+    if (act !== a0 || a0.moved) return;
+    if (navigator.vibrate) navigator.vibrate(30);
+    const rect = cv.getBoundingClientRect();
+    tieStart({ clientX: a0.sp0.x + rect.left, clientY: a0.sp0.y + rect.top, pointerType: 'touch' });
+    note('Régua agarrada: arrasta-a até um ponto e depois até outro.');
+  }, 480);
+}
+
+function move(e, sp) {
+  const w = S2W(sp), a = act;
+  if (!a.moved && dist(sp, a.sp0) > 6) { a.moved = true; clearTimeout(longT); }
+  if (a.kind === 'rTie') { tieMove(w, sp); a.last = sp; renderCtx(); req(); return; }
+  if (!a.moved && a.kind !== 'probe') return;
+  switch (a.kind) {
+    case 'close': return;
+    case 'empty': a.kind = 'pan';
+    case 'pan': view.ox += sp.x - a.last.x; view.oy += sp.y - a.last.y; break;
+    case 'dragPt': {
+      if (!a.pushed) { pushU(); a.pushed = true; }
+      let t = add(w, a.off); const ts = W2S(t), mag = a.tol * 0.9;
+      let best = null, bd = mag;
+      for (const q of a.cs) { const d = dist(W2S(q), ts); if (d < bd) { bd = d; best = q; } }
+      if (best) t = P(best.x, best.y);
+      else {
+        const nc = nearestCurve(ts, mag * 0.8, o => o !== a.pt);
+        if (nc) t = nc.q;
+        else if (opt.grid) { const g = P(Math.round(t.x * 2) / 2, Math.round(t.y * 2) / 2); if (dist(W2S(g), ts) < mag * 0.6) t = g; }
+      }
+      snapHi = best; a.pt.x = t.x; a.pt.y = t.y; dirty(); break;
+    }
+    case 'probe': a.w = w; break;
+    case 'newPt': {
+      pushU(); const p = mkPt(w.x, w.y, nextName(), { col: cor }); objs.push(p);
+      Object.assign(a, { kind: 'dragPt', pt: p, off: P(0, 0), pushed: true, cs: cands().filter(q => q.pt !== p && !(q.ix && dist(q, p) < 1e-6)) });
+      return move(e, sp);
+    }
+    case 'cMove': { const t = add(w, a.off), c = snapAt(W2S(t), a.tol + 4); C.P = c ? P(c.x, c.y) : t; snapHi = c; break; }
+    case 'cSlide': {
+      const g = compGeom(), dw = sub(w, a.w0);
+      if (Math.abs(dot(dw, g.u)) >= Math.abs(dot(dw, g.n))) a.kind = 'cFree';
+      else { a.kind = 'cDraw'; C.a0 = C.a; a.prev = ang(sub(a.w0, C.P)); a.acc = 0; a.min = 0; a.max = 0; }
+      return move(e, sp);
+    }
+    case 'cFree': {
+      const t = add(w, a.off), c = snapAt(W2S(t), a.tol + 4, c => dist(c, C.P) > 0.25);
+      if (c) { C.r = dist(c, C.P); C.a = ang(sub(c, C.P)); snapHi = c; }
+      else { C.r = clamp(Math.round(dist(t, C.P) * 10) / 10, 0.3, 15); C.a = ang(sub(t, C.P)); snapHi = null; }
+      renderCtx(); break;
+    }
+    case 'cDraw': {
+      const an = ang(sub(w, C.P)), d = angDiff(an - a.prev); a.prev = an; a.acc += d;
+      a.min = Math.min(a.min, a.acc); a.max = Math.max(a.max, a.acc); C.a = C.a0 + a.acc; break;
+    }
+    case 'cRot': C.a = a.a0 + angDiff(ang(sub(w, C.P)) - a.b0); break;
+    case 'rMove': R.o = add(a.o0, sub(w, a.w0)); break;
+    case 'rLen': R.L = clamp(Math.round((dot(sub(w, R.o), rulerGeom().u) + a.d0) * 2) / 2, 2, 80); renderCtx(); break;
+    case 'rRot': {
+      R.a = a.a0 + angDiff(ang(sub(w, a.piv)) - a.b0);
+      if (a.end === 'h1') R.o = sub(a.piv, mul(dirv(R.a), R.L)); break;
+    }
+    case 'rDraw': {
+      const g = rulerGeom(), t1 = clamp(dot(sub(w, R.o), g.u), 0, R.L);
+      a.pa = add(R.o, mul(g.u, a.t0)); a.pb = add(R.o, mul(g.u, t1));
+      const c = snapAt(W2S(a.pb), a.tol, c => Math.abs(dot(sub(c, R.o), g.n)) < 0.06); snapHi = c;
+      if (c) a.pb = P(c.x, c.y);
+      const c0 = snapAt(W2S(a.pa), a.tol, c => Math.abs(dot(sub(c, R.o), g.n)) < 0.06); if (c0) a.pa = P(c0.x, c0.y);
+      break;
+    }
+    case 'rQuick': case 'rAlign': {
+      const c = snapAt(sp, a.tol, c => dist(c, a.c0) > 0.05); snapHi = c;
+      const end = c ? P(c.x, c.y) : w;
+      if (dist(end, a.c0) > 0.05 && (a.kind === 'rAlign' || R.on)) {
+        const u = nrm(sub(end, a.c0)); R.on = true; R.a = ang(u); R.o = sub(a.c0, mul(u, 1));
+        if (dist(end, a.c0) > R.L - 2) R.L = Math.ceil(dist(end, a.c0) + 2);
+      }
+      a.pa = a.c0; a.pb = end; break;
+    }
+  }
+  a.last = sp; req();
+}
+
+function up(e, sp) {
+  const a = act, w = S2W(sp); act = null; snapHi = null;
+  switch (a.kind) {
+    case 'empty': tap(w, sp, a.tol); break;
+    case 'close': {
+      const b = hitClose(sp);
+      if (b && b.k === a.which) { if (b.k === 'R') R.on = false; else C.on = false; tmpTool(null); renderCtx(); }
+      req(); break;
+    }
+    case 'pan': break;
+    case 'dragPt': if (!a.moved) tap(w, sp, a.tol); else commit(); break;
+    case 'probe': placeDesc(a.w || w); break;
+    case 'newPt': tap(w, sp, a.tol); break;
+    case 'cMove': case 'cSlide': case 'cRot': if (!a.moved) tap(w, sp, a.tol); else commit(); break;
+    case 'cFree': commit(); break;
+    case 'cDraw': if (a.max - a.min > 0.02) { pushU(); userArc(C.P, C.r, C.a0 + a.min, C.a0 + a.max); } commit(); break;
+    case 'rLen': if (!a.moved) tap(w, sp, a.tol); else req(); break;
+    case 'rMove': case 'rRot': if (!a.moved) { tap(w, sp, a.tol); break; } magnetRuler(a.tol); req(); break;
+    case 'rDraw':
+      if (!a.moved) { tap(w, sp, a.tol); break; }
+      if (a.pa && a.pb && dist(a.pa, a.pb) > 0.15) { pushU(); objs.push(mkLn(a.pa, a.pb, rKind, { col: cor, dash: penDash })); commit(); }
+      else req();
+      break;
+    case 'rAlign': if (!a.moved) tap(w, sp, a.tol); else req(); break;
+    case 'rTie': renderCtx(); req(); break;
+    case 'rQuick':
+      if (!a.moved) { tap(w, sp, a.tol); break; }
+      if (a.pb && dist(a.pa, a.pb) > 0.15) { pushU(); objs.push(mkLn(a.pa, a.pb, rKind, { col: cor, dash: penDash })); commit(); }
+      else req();
+      break;
+  }
+}
+
+let tmpT = null;
+function tmpTool(t) {
+  if (t === tmpT) return; tmpT = t;
+  document.querySelectorAll('#barra .tb[data-t]').forEach(b => b.classList.toggle('tmp', b.dataset.t === t));
+}
+
+function hoverUpdate(sp, tol) {
+  let c = null, cur = 'default', nextPiece = null;
+  const w = S2W(sp);
+  if (hitClose(sp)) {
+    tmpTool(null); cur = 'pointer';
+  } else if (tool === 'ponto' && mode !== 'desc') {
+    const m = snapAt(sp, tol, q => q.pt && !q.pt.fixed); c = m || snapAt(sp, tol); cur = m ? 'grab' : 'crosshair';
+  } else if (tool === 'lapis' || tool === 'lapisT') {
+    const hc = hitCompass(w, tol), hr = hc ? null : hitRuler(w, tol * 1.6, true);
+    if (hc) { cur = hc === 'slide' ? 'grab' : hc === 'pivot' ? 'move' : 'alias'; tmpTool('compasso'); }
+    else if (hr && hr !== 'edge') { cur = hr === 'len' ? 'ew-resize' : hr === 'body' ? 'move' : 'alias'; tmpTool('regua'); }
+    else { tmpTool(null); c = snapAt(sp, tol); cur = 'crosshair'; }
+  } else if (tool === 'medir') {
+    c = snapAt(sp, tol); cur = 'crosshair';
+  } else if (tool === 'compasso' || tool === 'mover' || tool === 'regua') {
+    const hc = hitCompass(w, tol), hr = hc ? null : hitRuler(w, tol, false);
+    if (hc === 'slide') cur = 'grab'; else if (hc === 'pivot') cur = 'move'; else if (hc === 'bar') cur = 'alias';
+    else if (hr === 'h1' || hr === 'h2') cur = 'alias'; else if (hr === 'len') cur = 'ew-resize'; else if (hr === 'edge' || hr === 'body') cur = 'move';
+    else if (tool === 'regua' || tool === 'compasso') { c = snapAt(sp, tol); cur = c ? 'pointer' : 'default'; }
+    else { const p = snapAt(sp, tol, q => q.pt && (!q.pt.fixed || (q.pt.drag && mode === 'desc'))); if (p) cur = 'grab'; }
+  } else if (tool === 'ponto') {
+    cur = 'crosshair';
+  } else if (tool === 'pintar') {
+    cur = 'cell';
+  } else if (tool === 'tracejar') {
+    const nc = nearestCurve(sp, tol, o => !o.fixed);
+    if (nc) { nextPiece = { o: nc.o, iv: pieceAt(nc.o, nc.q) }; cur = 'pointer'; }
+  } else if (tool === 'apagar') {
+    cur = 'pointer';
+  }
+
+  cv.style.cursor = cur;
+  snapHi = c;
+  pieceHi = nextPiece;
+
+  // Só redesenha se algo visual mudou (ou se estamos a mover a sonda de Descoberta)
+  const isProbe = mode === 'desc' && tool === 'ponto';
+  const sig = isProbe
+    ? `P:${Math.round(sp.x)},${Math.round(sp.y)}`
+    : `${c ? `${c.x.toFixed(4)},${c.y.toFixed(4)},${c.ix ? 1 : 0}` : ''}|${nextPiece ? `${nextPiece.o.id}:${nextPiece.iv[0].toFixed(4)},${nextPiece.iv[1].toFixed(4)}` : ''}`;
+  if (sig !== lastHoverSig) {
+    lastHoverSig = sig;
+    req();
+  }
+}
+
+// ---------- construções guiadas ----------
+const arcsAt = (c, f) => objs.filter(o => o.t === 'ci' && !o.fixed && near(o.c, c, 1e-6) && (o.full || o.iv.length) && (!f || f(o)));
+const covers = (ci, p) => onArc(ci, ang(sub(p, ci.c)), 0.015);
+const ptAt = p => pts().find(o => !o.fixed && dist(o, p) < 0.03) || pts().find(o => dist(o, p) < 0.03);
+const lineThrough = (a, b) => objs.find(o => o.t === 'ln' && !o.fixed && onLine(o, a) && onLine(o, b));
+const compAt = p => C.on && near(C.P, p, 1e-6);
+function addMs(a, b, v) {
+  if (!a || !b) return;
+  if (objs.some(o => o.t === 'ms' && ((o.a === a.id && o.b === b.id) || (o.a === b.id && o.b === a.id)))) return;
+  objs.push(v ? { id: uid++, t: 'ms', k: 'a', a: a.id, v: v.id, b: b.id } : { id: uid++, t: 'ms', k: 'd', a: a.id, b: b.id });
+}
+
+function medPair() {
+  const A = gp('A'), B = gp('B'), h = dist(A, B) / 2;
+  for (const a of arcsAt(A, o => o.r > h + 0.05)) {
+    const I = ccPts(A, a.r, B, a.r); if (I.length < 2 || !I.every(p => covers(a, p))) continue;
+    const b = arcsAt(B, o => Math.abs(o.r - a.r) < 1e-6 && I.every(p => covers(o, p)))[0];
+    if (b) return { r: a.r, I: I[0].y >= I[1].y ? I : [I[1], I[0]] };
+  }
+  return null;
+}
+function medPQ() { const m = medPair(); if (!m) return null; const p = ptAt(m.I[0]), q = ptAt(m.I[1]); return p && q && !p.fixed && !q.fixed ? { p, q, m } : null; }
+function bisCD() {
+  const O = gp('O'), A = gp('A'), B = gp('B'), a1 = ang(sub(A, O)), a2 = ang(sub(B, O));
+  for (const a of arcsAt(O, o => o.r > 0.4 && onArc(o, a1, 0.015) && onArc(o, a2, 0.015))) {
+    const c = ptAt(add(O, mul(dirv(a1), a.r))), d = ptAt(add(O, mul(dirv(a2), a.r)));
+    if (c && d && !c.fixed && !d.fixed) return { r: a.r, c, d };
+  }
+  return null;
+}
+function bisE(cd) {
+  if (!cd) return null;
+  const O = gp('O'), h = dist(cd.c, cd.d) / 2;
+  for (const a of arcsAt(cd.c, o => o.r > h + 0.05)) {
+    const I = ccPts(cd.c, a.r, cd.d, a.r); if (!I.length) continue;
+    const E = I.sort((p, q) => dist(q, O) - dist(p, O))[0];
+    if (dist(E, O) < 0.2 || !covers(a, E)) continue;
+    const b = arcsAt(cd.d, o => Math.abs(o.r - a.r) < 1e-6 && covers(o, E))[0];
+    if (b) return { r: a.r, E };
+  }
+  return null;
+}
+function bisArcC(cd) {
+  const O = gp('O'), h = dist(cd.c, cd.d) / 2;
+  return arcsAt(cd.c, o => {
+    if (o.r <= h + 0.05) return false;
+    const I = ccPts(cd.c, o.r, cd.d, o.r); if (!I.length) return false;
+    const E = I.sort((p, q) => dist(q, O) - dist(p, O))[0];
+    return dist(E, O) > 0.2 && covers(o, E);
+  })[0];
+}
+function circPts() {
+  const O = gp('O'), us = pts().filter(o => !o.fixed);
+  const p = us.find(o => Math.abs(dist(o, O) - 3) < 0.04), q = us.find(o => dist(o, O) < 2.9), r = us.find(o => dist(o, O) > 3.1);
+  return p && q && r ? { p, q, r } : null;
+}
+
+const GUIAS = [
+  {
+    nome: 'Circunferência e círculo',
+    setup() { return [mkPt(8, 5, 'O', { fixed: true })]; },
+    steps: [
+      { t: 'Escolhe o <b>Compasso</b> e clica no ponto O para lá colocar a ponta seca.', ok: () => compAt(gp('O')), auto() { showCompass(); C.P = P(gp('O').x, gp('O').y); } },
+      { t: 'Ajusta a abertura para <b>3 cm</b>: arrasta o bico ao longo da calha (ou usa os botões − e +) até o visor marcar 3,00 cm.', ok: () => compAt(gp('O')) && Math.abs(C.r - 3) < 0.005, auto() { showCompass(); C.P = P(gp('O').x, gp('O').y); C.r = 3; } },
+      { t: 'Arrasta o bico à volta da ponta seca e dá <b>uma volta completa</b>: obténs a circunferência de centro O e raio 3 cm.', ok: () => arcsAt(gp('O'), o => o.full && Math.abs(o.r - 3) < 0.005).length > 0, auto() { showCompass(); C.P = P(gp('O').x, gp('O').y); C.r = 3; userArc(C.P, 3, 0, TAU, cor); } },
+      { t: 'Com a ferramenta <b>Pintar</b>, clica no interior da circunferência: obténs o <b>círculo</b> de centro O e raio 3 cm.', ok: () => { const O = gp('O'); return arcsAt(O, o => o.full && Math.abs(o.r - 3) < 0.005).length > 0 && objs.some(o => o.t === 'pnt' && paintHas(o, O) && paintHas(o, add(O, P(2.6, 0))) && !paintHas(o, add(O, P(3.5, 0)))); }, auto() { const O = gp('O'); if (!arcsAt(O, o => o.full && Math.abs(o.r - 3) < 0.005).length) userArc(O, 3, 0, TAU, cor); const r = paintAt(add(O, P(0.3, 0.2))); if (r && r !== 'linha') objs.push(Object.assign({ id: uid++, t: 'pnt', col: cor }, r)); } },
+      {
+        t: 'Com a ferramenta <b>Ponto</b>, marca um ponto <b>na circunferência</b>, um ponto <b>no interior</b> do círculo e um ponto <b>fora</b> do círculo.',
+        ok() { const r = circPts(); if (!r) return false; rename(r.p, 'P'); rename(r.q, 'Q'); rename(r.r, 'R'); return true; },
+        auto() { const O = gp('O'); if (circPts()) return; for (const [d, a] of [[3, 0.7], [1.6, 2.6], [4.4, 4.2]]) { const p = add(O, mul(dirv(a), d)); objs.push(mkPt(p.x, p.y, nextName(), { col: cor })); } }
+      }
+    ],
+    done() { const O = gp('O'); addMs(O, gp('P')); addMs(O, gp('Q')); addMs(O, gp('R')); },
+    concl: 'Repara nas distâncias: OP = 3 cm, OQ &lt; 3 cm e OR &gt; 3 cm.<br><br>A <b>circunferência</b> de centro O e raio 3 cm é o lugar geométrico dos pontos do plano que estão <b>a 3 cm</b> de O.<br><br>O <b>círculo</b> de centro O e raio 3 cm é o lugar geométrico dos pontos do plano que estão a uma distância de O <b>menor ou igual</b> a 3 cm: é a circunferência mais o seu interior.'
+  },
+  {
+    nome: 'Mediatriz de um segmento',
+    setup() { const A = mkPt(4, 4, 'A', { fixed: true }), B = mkPt(11, 6, 'B', { fixed: true }); return [mkLn(A, B, 'seg', { fixed: true }), A, B]; },
+    steps: [
+      { t: 'Escolhe o <b>Compasso</b> e coloca a ponta seca no ponto A.', ok: () => compAt(gp('A')), auto() { showCompass(); C.P = P(gp('A').x, gp('A').y); C.a = ang(sub(gp('B'), gp('A'))); } },
+      { t: () => `Abre o compasso com uma abertura <b>maior do que metade</b> do segmento [AB] (AB = ${fmt(dist(gp('A'), gp('B')), 2)} cm). Por exemplo, 5 cm.`, ok: () => compAt(gp('A')) && C.r > dist(gp('A'), gp('B')) / 2 + 0.05, auto() { showCompass(); C.P = P(gp('A').x, gp('A').y); C.r = 5; C.a = ang(sub(gp('B'), gp('A'))); } },
+      {
+        t: 'Arrasta o bico à volta para traçar um arco que passe <b>por cima e por baixo</b> do segmento [AB].',
+        ok: () => { const A = gp('A'), B = gp('B'), h = dist(A, B) / 2; return arcsAt(A, o => o.r > h + 0.05 && ccPts(A, o.r, B, o.r).every(p => covers(o, p))).length > 0; },
+        auto() { const A = gp('A'), B = gp('B'), h = dist(A, B) / 2; const r = compAt(A) && C.r > h + 0.05 ? C.r : 5; const aB = ang(sub(B, A)), d = Math.acos(h / r); showCompass(); C.P = P(A.x, A.y); C.r = r; userArc(A, r, aB - d - 0.35, aB + d + 0.35, cor); C.a = aB + d + 0.35; }
+      },
+      {
+        t: '<b>Sem alterar a abertura</b>, coloca a ponta seca em B e traça outro arco que corte o primeiro em dois pontos.',
+        ok: () => !!medPair(),
+        auto() { const A = gp('A'), B = gp('B'), h = dist(A, B) / 2; let a = arcsAt(A, o => o.r > h + 0.05)[0]; if (!a) { GUIAS[1].steps[2].auto(); a = arcsAt(A, o => o.r > h + 0.05)[0]; } const r = a.r, aA = ang(sub(A, B)), d = Math.acos(h / r); C.P = P(B.x, B.y); C.r = r; userArc(B, r, aA - d - 0.35, aA + d + 0.35, cor); C.a = aA - d - 0.35; }
+      },
+      {
+        t: 'Com a ferramenta <b>Ponto</b>, marca os dois pontos onde os arcos se cortam. Vão chamar-se P e Q.',
+        ok() { const r = medPQ(); if (!r) return false; rename(r.p, 'P'); rename(r.q, 'Q'); return true; },
+        auto() { let m = medPair(); if (!m) { GUIAS[1].steps[3].auto(); m = medPair(); } for (const p of m.I) if (!ptAt(p)) objs.push(mkPt(p.x, p.y, nextName(), { col: cor })); }
+      },
+      {
+        t: 'Com o <b>Lápis</b>, escolhe «reta» e arrasta de P para Q (a régua encosta-se sozinha): traçaste a reta PQ, a <b>mediatriz</b> de [AB].',
+        ok() { const r = medPQ(); return !!r && !!lineThrough(r.p, r.q); },
+        auto() { const r = medPQ(); if (!r) return; objs.push(mkLn(r.p, r.q, 'line', { col: cor })); alignRuler(r.p, r.q); }
+      }
+    ],
+    done() {
+      const A = gp('A'), B = gp('B'), p = gp('P'); addMs(p, A); addMs(p, B);
+      const q = gp('Q');
+      if (p && q) {
+        const x = xLL(mkLn(A, B, 'line'), mkLn(p, q, 'line'))[0];
+        if (x && !ptAt(x)) { const M = mkPt(x.x, x.y, 'M', { col: cor }); if (gp('M')) M.n = nextName(); objs.push(M); addMs(A, M); addMs(M, B); }
+      }
+    },
+    concl: 'P e Q estão à mesma distância de A e de B. M é o ponto médio de [AB] e a reta PQ é perpendicular a [AB].<br><br>A <b>mediatriz</b> de um segmento [AB] é a reta perpendicular a [AB] que passa no seu ponto médio. É o lugar geométrico dos pontos do plano que estão <b>à mesma distância de A e de B</b>.'
+  },
+  {
+    nome: 'Bissetriz de um ângulo',
+    setup() {
+      const O = mkPt(3, 2.5, 'O', { fixed: true }), A = mkPt(3 + 8 * Math.cos(rad(12)), 2.5 + 8 * Math.sin(rad(12)), 'A', { fixed: true }), B = mkPt(3 + 8 * Math.cos(rad(62)), 2.5 + 8 * Math.sin(rad(62)), 'B', { fixed: true });
+      return [mkLn(O, A, 'ray', { fixed: true }), mkLn(O, B, 'ray', { fixed: true }), O, A, B];
+    },
+    steps: [
+      { t: 'Escolhe o <b>Compasso</b> e coloca a ponta seca no vértice O.', ok: () => compAt(gp('O')), auto() { showCompass(); C.P = P(gp('O').x, gp('O').y); } },
+      {
+        t: 'Traça um arco, com centro em O, que corte <b>os dois lados</b> do ângulo.',
+        ok: () => { const O = gp('O'), a1 = ang(sub(gp('A'), O)), a2 = ang(sub(gp('B'), O)); return arcsAt(O, o => o.r > 0.4 && onArc(o, a1, 0.015) && onArc(o, a2, 0.015)).length > 0; },
+        auto() { const O = gp('O'), a1 = ang(sub(gp('A'), O)), a2 = ang(sub(gp('B'), O)); showCompass(); C.P = P(O.x, O.y); C.r = 3; userArc(O, 3, a1 - 0.25, a2 + 0.25, cor); C.a = a2 + 0.25; }
+      },
+      {
+        t: 'Com a ferramenta <b>Ponto</b>, marca os pontos onde o arco corta os lados: C no lado OA e D no lado OB.',
+        ok() { const r = bisCD(); if (!r) return false; rename(r.c, 'C'); rename(r.d, 'D'); return true; },
+        auto() { const O = gp('O'), a1 = ang(sub(gp('A'), O)), a2 = ang(sub(gp('B'), O)); let a = arcsAt(O, o => o.r > 0.4 && onArc(o, a1, 0.015) && onArc(o, a2, 0.015))[0]; if (!a) { GUIAS[2].steps[1].auto(); a = arcsAt(O, o => o.r > 0.4)[0]; } for (const t of [a1, a2]) { const p = add(O, mul(dirv(t), a.r)); if (!ptAt(p)) objs.push(mkPt(p.x, p.y, nextName(), { col: cor })); } }
+      },
+      {
+        t: 'Coloca a ponta seca em C e traça um arco no <b>interior do ângulo</b> (abertura maior do que metade de [CD]; podes manter a mesma).',
+        ok: () => { const cd = bisCD(); return !!cd && !!bisArcC(cd); },
+        auto() { const cd = bisCD(); if (!cd) return; const O = gp('O'), r = cd.r; const E = ccPts(cd.c, r, cd.d, r).sort((p, q) => dist(q, O) - dist(p, O))[0]; const aE = ang(sub(E, cd.c)); showCompass(); C.P = P(cd.c.x, cd.c.y); C.r = r; userArc(cd.c, r, aE - 0.4, aE + 0.4, cor); C.a = aE + 0.4; }
+      },
+      {
+        t: 'Com <b>a mesma abertura</b>, coloca a ponta seca em D e traça um arco que corte o anterior.',
+        ok: () => !!bisE(bisCD()),
+        auto() { const cd = bisCD(); if (!cd) return; let a = bisArcC(cd); if (!a) { GUIAS[2].steps[3].auto(); a = bisArcC(cd); } const O = gp('O'); const E = ccPts(cd.c, a.r, cd.d, a.r).sort((p, q) => dist(q, O) - dist(p, O))[0]; const aE = ang(sub(E, cd.d)); C.P = P(cd.d.x, cd.d.y); C.r = a.r; userArc(cd.d, a.r, aE - 0.4, aE + 0.4, cor); C.a = aE - 0.4; }
+      },
+      {
+        t: 'Marca o ponto <b>E</b>, onde os dois arcos se cortam.',
+        ok() { const e = bisE(bisCD()); if (!e) return false; const p = ptAt(e.E); if (!p || p.fixed) return false; rename(p, 'E'); return true; },
+        auto() { const e = bisE(bisCD()); if (e && !ptAt(e.E)) objs.push(mkPt(e.E.x, e.E.y, nextName(), { col: cor })); }
+      },
+      {
+        t: 'Com o <b>Lápis</b>, arrasta de O para E e continua para lá de E: traçaste a semirreta com origem em O que passa por E, a <b>bissetriz</b> do ângulo AOB.',
+        ok() { const e = gp('E'); return !!e && !e.fixed && !!lineThrough(gp('O'), e); },
+        auto() { const O = gp('O'), e = gp('E'); if (!e) return; objs.push(mkLn(O, e, 'ray', { col: cor })); alignRuler(O, e); }
+      }
+    ],
+    done() { const O = gp('O'), E = gp('E'); if (!E) return; addMs(gp('A'), E, O); addMs(E, gp('B'), O); },
+    concl: 'Os ângulos AOE e EOB têm a mesma amplitude.<br><br>A <b>bissetriz</b> de um ângulo é a semirreta, com origem no vértice, que divide o ângulo em dois ângulos com a mesma amplitude. É o lugar geométrico dos pontos do ângulo que estão <b>à mesma distância dos dois lados</b>.'
+  }
+];
+function checkG() {
+  if (mode !== 'guiada' || gDone) return;
+  const st = GUIAS[gi].steps;
+  for (let j = st.length - 1; j >= gCur; j--) if (st[j].ok()) { gCur = j + 1; break; }
+  if (gCur >= st.length && !gDone) { gDone = true; GUIAS[gi].done(); C.on = false; R.on = false; dirty(); }
+}
+function gAuto() {
+  const st = GUIAS[gi].steps; if (gCur >= st.length) return;
+  pushU(); st[gCur].auto(); commit();
+}
+
+// ---------- descoberta ----------
+function distRay(p, O, u) { const t = dot(sub(p, O), u); if (t <= 0) return { d: dist(p, O), f: O }; const f = add(O, mul(u, t)); return { d: dist(p, f), f }; }
+const DESC = [
+  {
+    nome: 'A 3 cm de C', tol: true, drag: true, txt: 'Marca vários pontos que estejam <b>a 3 cm</b> do ponto C.',
+    setup: () => [mkPt(8, 5, 'C', { fixed: true, drag: true })],
+    test(p) { const C0 = gp('C'), d = dist(p, C0); return { ok: Math.abs(d - 3) <= TOLD, segs: [[p, C0, fmt(d, 1) + ' cm']] }; },
+    locus: () => [{ k: 'circ', c: gp('C'), r: 3, col: T.cores[1][1] }],
+    concl: 'Os pontos que estão a 3 cm de C formam a <b>circunferência</b> de centro C e raio 3 cm.'
+  },
+  {
+    nome: 'A 3 cm ou menos de C', drag: true, txt: 'Marca vários pontos que estejam <b>a 3 cm ou menos</b> do ponto C.',
+    setup: () => [mkPt(8, 5, 'C', { fixed: true, drag: true })],
+    test(p) { const C0 = gp('C'), d = dist(p, C0); return { ok: d <= 3 + TOLD / 2, segs: [[p, C0, fmt(d, 1) + ' cm']] }; },
+    locus: () => [{ k: 'circ', c: gp('C'), r: 3, col: T.cores[1][1], fill: 0.22 }],
+    concl: 'Os pontos que estão a 3 cm ou menos de C formam o <b>círculo</b> de centro C e raio 3 cm: a circunferência e todo o seu interior.'
+  },
+  {
+    nome: 'À mesma distância de A e de B', tol: true, drag: true, txt: 'Marca vários pontos que estejam <b>à mesma distância</b> de A e de B.',
+    setup: () => [mkPt(5, 4.5, 'A', { fixed: true, drag: true }), mkPt(11, 5.5, 'B', { fixed: true, drag: true })],
+    test(p) { const A = gp('A'), B = gp('B'), a = dist(p, A), b = dist(p, B); return { ok: Math.abs(a - b) <= TOLD, segs: [[p, A, fmt(a, 1) + ' cm'], [p, B, fmt(b, 1) + ' cm']] }; },
+    locus: () => { const A = gp('A'), B = gp('B'), m = mid(A, B); return [{ k: 'line', p: m, q: add(m, rot90(sub(B, A))), m, type: 'line', col: T.cores[2][1] }, { k: 'ra', v: m, a: B, b: add(m, rot90(sub(B, A))), col: T.cores[2][1] }]; },
+    concl: 'Os pontos que estão à mesma distância de A e de B formam a <b>mediatriz</b> do segmento [AB]: a reta perpendicular a [AB] no seu ponto médio.'
+  },
+  {
+    nome: 'Mais perto de A do que de B', drag: true, txt: 'Marca vários pontos que estejam <b>mais perto de A do que de B</b>.',
+    setup: () => [mkPt(5, 4.5, 'A', { fixed: true, drag: true }), mkPt(11, 5.5, 'B', { fixed: true, drag: true })],
+    test(p) { const A = gp('A'), B = gp('B'), a = dist(p, A), b = dist(p, B); return { ok: a < b, segs: [[p, A, fmt(a, 1) + ' cm'], [p, B, fmt(b, 1) + ' cm']] }; },
+    locus: () => { const A = gp('A'), B = gp('B'), m = mid(A, B), q = add(m, rot90(sub(B, A))); const side = Math.sign(crs(sub(q, m), sub(A, m))); return [{ k: 'reg', parts: [{ k: 'half', p: m, q, side }], col: T.cores[2][1] }, { k: 'line', p: m, q, m, type: 'line', col: T.cores[2][1], dash: true }]; },
+    concl: 'Os pontos mais perto de A do que de B formam o <b>semiplano</b> limitado pela mediatriz de [AB] que contém A. A mediatriz (a tracejado) não faz parte: os seus pontos estão à mesma distância de A e de B.'
+  },
+  {
+    nome: 'À mesma distância dos lados do ângulo', tol: true, txt: 'Marca vários pontos, no interior do ângulo AOB, que estejam <b>à mesma distância dos dois lados</b>.',
+    setup() { const O = mkPt(3, 2.5, 'O', { fixed: true }), A = mkPt(3 + 11 * Math.cos(rad(10)), 2.5 + 11 * Math.sin(rad(10)), 'A', { fixed: true }), B = mkPt(3 + 8 * Math.cos(rad(60)), 2.5 + 8 * Math.sin(rad(60)), 'B', { fixed: true }); return [mkLn(O, A, 'ray', { fixed: true }), mkLn(O, B, 'ray', { fixed: true }), O, A, B]; },
+    test(p) {
+      const O = gp('O'), u1 = nrm(sub(gp('A'), O)), u2 = nrm(sub(gp('B'), O)), v = sub(p, O);
+      const dentro = crs(u1, v) > 0 && crs(u2, v) < 0, r1 = distRay(p, O, u1), r2 = distRay(p, O, u2);
+      return { ok: dentro && Math.abs(r1.d - r2.d) <= TOLD, segs: [[p, r1.f, fmt(r1.d, 1) + ' cm'], [p, r2.f, fmt(r2.d, 1) + ' cm']], feet: [r1.f, r2.f] };
+    },
+    locus: () => { const O = gp('O'), a = (ang(sub(gp('A'), O)) + ang(sub(gp('B'), O))) / 2; return [{ k: 'line', p: O, q: add(O, dirv(a)), type: 'ray', col: T.cores[3][1] }]; },
+    concl: 'Os pontos do ângulo que estão à mesma distância dos dois lados formam a <b>bissetriz</b> do ângulo AOB. (A distância de um ponto a uma reta mede-se na perpendicular.)'
+  }
+];
+
+// ---------- problemas (20 problemas: 5 Aquecimento + 15 Desafios) ----------
+const lineX = (p1, q1, p2, q2) => xLL(mkLn(p1, q1, 'line'), mkLn(p2, q2, 'line'))[0];
+const perpBis = (a, b) => { const m = mid(a, b); return { p: m, q: add(m, rot90(sub(b, a))), m }; };
+function circleLine(c, r, p, q) { const d = sub(q, p); return lineCirc(p, d, c, r).map(t => add(p, mul(d, t))); }
+const CO = i => T.cores[i][1];
+const PROBS = [
+  {
+    tit: 'A cabra', esc: '1 cm representa 1 m',
+    txt: 'Uma cabra está presa a uma estaca E por uma corda com 3 m de comprimento. Representa, na planta, a região onde a cabra pode pastar.',
+    setup: () => [mkPt(8, 5, 'E', { fixed: true, tag: 'estaca' })],
+    sol: () => [{ k: 'circ', c: gp('E'), r: 3, col: CO(3), fill: 0.25 }],
+    stxt: 'A cabra chega a qualquer ponto que esteja <b>a 3 m ou menos</b> da estaca (a corda pode não estar esticada). Essa região é o <b>círculo</b> de centro E e raio 3 cm. Os pontos da <b>circunferência</b> são aqueles a que a cabra chega com a corda esticada.'
+  },
+  {
+    tit: 'A antena', esc: '1 cm representa 1 km',
+    txt: 'A antena T tem um alcance de 4 km. Quais das casas A, B, C, D e F recebem sinal?',
+    setup: () => [mkPt(7, 5, 'T', { fixed: true, tag: 'antena' }), mkPt(3.5, 6.5, 'A', { fixed: true, tag: 'casa' }), mkPt(11.5, 7, 'B', { fixed: true, tag: 'casa' }), mkPt(9, 2, 'C', { fixed: true, tag: 'casa' }), mkPt(4, 2, 'D', { fixed: true, tag: 'casa' }), mkPt(10, 6.5, 'F', { fixed: true, tag: 'casa' })],
+    sol: () => { const Tt = gp('T'); return [{ k: 'circ', c: Tt, r: 4, col: CO(1), fill: 0.18 }, ...'ABCDF'.split('').map(n => ({ k: 'ring', p: gp(n), col: dist(gp(n), Tt) <= 4 ? T.ok : T.ko }))]; },
+    stxt: 'Traça, com o compasso, o <b>círculo</b> de centro T e raio 4 cm: são os pontos a 4 km ou menos da antena. Recebem sinal as casas <b>A, C e F</b> (dentro do círculo). As casas B e D ficam fora: TB ≈ 4,9 km e TD ≈ 4,2 km.'
+  },
+  {
+    tit: 'A paragem', esc: '1 cm representa 100 m',
+    txt: 'Quer-se construir uma paragem de autocarro na estrada, à mesma distância das escolas A e B. Assinala o local da paragem.',
+    setup: () => [mkLn(P(-1, 1.9), P(17, 3.7), 'line', { fixed: true, lab: 'estrada', labT: 16.3 }), mkPt(4, 7.5, 'A', { fixed: true, tag: 'escola' }), mkPt(11, 8.8, 'B', { fixed: true, tag: 'escola' })],
+    sol: () => { const A = gp('A'), B = gp('B'), m = perpBis(A, B), X = lineX(m.p, m.q, P(-1, 1.9), P(17, 3.7)); return [{ k: 'line', ...m, type: 'line', col: CO(2) }, { k: 'line', p: X, q: A, type: 'seg', col: CO(2), dash: true, w: 1.5 }, { k: 'line', p: X, q: B, type: 'seg', col: CO(2), dash: true, w: 1.5 }, { k: 'pt', p: X, n: 'P', col: CO(4) }]; },
+    stxt: 'Os pontos à mesma distância de A e de B estão na <b>mediatriz</b> de [AB]. Constrói a mediatriz com régua e compasso. A paragem P fica onde a mediatriz <b>corta a estrada</b>: PA = PB.'
+  },
+  {
+    tit: 'A torneira de rega', esc: '1 cm representa 1 m',
+    txt: 'Um jardim está limitado por duas paredes que se encontram no canto O. Assinala os pontos do jardim onde se pode colocar uma torneira de rega de modo que fique <b>à mesma distância das duas paredes</b>.',
+    setup() { const O = mkPt(2, 1.5, 'O', { fixed: true, tag: 'canto' }); return [mkLn(O, P(14.5, 1.5), 'seg', { fixed: true, lab: 'parede', labT: 11 }), mkLn(O, add(O, mul(dirv(rad(70)), 8.3)), 'seg', { fixed: true, lab: 'parede', labT: 7.2 }), O]; },
+    sol: () => { const O = gp('O'); return [{ k: 'line', p: O, q: add(O, mul(dirv(rad(35)), 11)), type: 'seg', col: CO(3) }]; },
+    stxt: 'Os pontos à mesma distância das duas paredes estão na <b>bissetriz</b> do ângulo formado pelas paredes. Constrói-a com o compasso (arco centrado em O, dois arcos iguais a partir dos pontos de corte) e a régua. A torneira pode ficar em qualquer ponto da bissetriz, dentro do jardim.'
+  },
+  {
+    tit: 'O quadrado', esc: '1 cm representa 1 m',
+    txt: 'Na sala quadrada [ABCD], quer-se colocar um tapete redondo cujo centro fique <b>à mesma distância</b> dos cantos <b>D</b> e <b>C</b>. Assinala todos os pontos da sala onde pode ficar o centro do tapete.',
+    setup() { const A = mkPt(4, 1, 'A', { fixed: true }), B = mkPt(12, 1, 'B', { fixed: true }), C0 = mkPt(12, 9, 'C', { fixed: true }), D = mkPt(4, 9, 'D', { fixed: true }); return [mkLn(A, B, 'seg', { fixed: true }), mkLn(B, C0, 'seg', { fixed: true }), mkLn(C0, D, 'seg', { fixed: true }), mkLn(D, A, 'seg', { fixed: true }), A, B, C0, D]; },
+    sol: () => [{ k: 'line', p: P(8, 9), q: P(8, 1), type: 'seg', col: CO(2) }, { k: 'ra', v: P(8, 9), a: P(12, 9), b: P(8, 1), col: CO(2) }],
+    stxt: 'Os pontos à mesma distância de D e de C estão na <b>mediatriz</b> de [DC]. Dentro da sala, é o <b>segmento</b> que vai do ponto médio de [DC] ao ponto médio de [AB] (a mediatriz é perpendicular a [DC] no seu ponto médio).'
+  },
+  {
+    tit: 'O tesouro', esc: '1 cm representa 10 passos',
+    txt: 'Num mapa, o tesouro está a 30 passos da árvore A e à mesma distância das rochas B e C. Onde pode estar o tesouro?',
+    setup: () => [mkPt(5, 4, 'A', { fixed: true, tag: 'árvore' }), mkPt(9, 8, 'B', { fixed: true, tag: 'rocha' }), mkPt(12, 3, 'C', { fixed: true, tag: 'rocha' })],
+    sol: () => { const A = gp('A'), m = perpBis(gp('B'), gp('C')), X = circleLine(A, 3, m.p, m.q).sort((a, b) => b.y - a.y); return [{ k: 'circ', c: A, r: 3, col: CO(1) }, { k: 'line', ...m, type: 'line', col: CO(2) }, ...X.map((p, i) => ({ k: 'pt', p, n: 'T' + (i + 1), col: CO(4) }))]; },
+    stxt: 'A 30 passos da árvore: <b>circunferência</b> de centro A e raio 3 cm. À mesma distância de B e de C: <b>mediatriz</b> de [BC]. O tesouro está na interseção das duas linhas: há <b>duas posições possíveis</b>, T1 e T2.'
+  },
+  {
+    tit: 'O candeeiro', esc: '1 cm representa 10 m',
+    txt: 'Duas estradas partem do cruzamento O. Vai colocar-se um candeeiro entre as duas estradas, à mesma distância de ambas e a 60 m do cruzamento. Assinala o local do candeeiro.',
+    setup() { const O = mkPt(2, 1.5, 'O', { fixed: true, tag: 'cruzamento' }); const a = add(O, mul(dirv(rad(8)), 13.5)), b = add(O, mul(dirv(rad(58)), 9.5)); return [mkLn(O, a, 'ray', { fixed: true, lab: 'estrada', labT: 12.4 }), mkLn(O, b, 'ray', { fixed: true, lab: 'estrada', labT: 8.6 }), O]; },
+    sol: () => { const O = gp('O'), u = dirv(rad(33)); return [{ k: 'line', p: O, q: add(O, u), type: 'ray', col: CO(3) }, { k: 'circ', c: O, r: 6, col: CO(1) }, { k: 'pt', p: add(O, mul(u, 6)), n: 'L', col: CO(4) }]; },
+    stxt: 'À mesma distância das duas estradas: <b>bissetriz</b> do ângulo formado pelas estradas (constrói-a com o compasso e a régua). A 60 m do cruzamento: <b>circunferência</b> de centro O e raio 6 cm. O candeeiro L fica na interseção.'
+  },
+  {
+    tit: 'O ponto P do quadrado', esc: '1 cm representa 1 m',
+    txt: 'Na figura está o quadrado [ABCD], com 7 m de lado. Constrói e identifica <b>todos</b> os pontos P do quadrado que estão <b>à mesma distância de D e de C</b> e tais que <b>PC = 5 m</b>.',
+    setup() { const A = mkPt(4, 1.5, 'A', { fixed: true }), B = mkPt(11, 1.5, 'B', { fixed: true }), C0 = mkPt(11, 8.5, 'C', { fixed: true }), D = mkPt(4, 8.5, 'D', { fixed: true }); return [mkLn(A, B, 'seg', { fixed: true }), mkLn(B, C0, 'seg', { fixed: true }), mkLn(C0, D, 'seg', { fixed: true }), mkLn(D, A, 'seg', { fixed: true }), A, B, C0, D]; },
+    sol: () => [{ k: 'line', p: P(7.5, 8.5), q: P(7.5, 1.5), type: 'seg', col: CO(2) }, { k: 'circ', c: gp('C'), r: 5, col: CO(1), dash: true }, { k: 'pt', p: P(7.5, 8.5 - Math.sqrt(12.75)), n: 'P', col: CO(4) }],
+    stxt: 'À mesma distância de D e de C: <b>mediatriz</b> de [DC] (dentro do quadrado, um segmento). A 5 m de C: <b>circunferência</b> de centro C e raio 5 cm. A circunferência corta a mediatriz em dois pontos, mas um deles fica <b>fora</b> do quadrado. Há, por isso, <b>um só</b> ponto P.'
+  },
+  {
+    tit: 'Os dois routers', esc: '1 cm representa 1 m',
+    txt: 'O router O tem um alcance de 4 m e o router O\' tem um alcance de 5 m. <b>Pinta</b> a zona que recebe sinal <b>dos dois</b> routers. Quais dos pontos E, F, G e H recebem sinal dos dois?',
+    setup: () => [mkPt(5.5, 5, 'O', { fixed: true, tag: 'router' }), mkPt(11, 5, "O'", { fixed: true, tag: 'router' }), mkPt(4, 2, 'E', { fixed: true }), mkPt(12, 9.2, 'F', { fixed: true }), mkPt(8.5, 5.8, 'G', { fixed: true }), mkPt(7.8, 7.6, 'H', { fixed: true })],
+    sol: () => { const O = gp('O'), O2 = gp("O'"); return [{ k: 'circ', c: O, r: 4, col: CO(1) }, { k: 'circ', c: O2, r: 5, col: CO(2) }, { k: 'reg', parts: [{ k: 'disk', c: O, r: 4 }, { k: 'disk', c: O2, r: 5 }], col: CO(3), a: 0.35 }, ...'EFGH'.split('').map(n => ({ k: 'ring', p: gp(n), col: dist(gp(n), O) <= 4 && dist(gp(n), O2) <= 5 ? T.ok : T.ko }))]; },
+    stxt: 'Sinal de O: <b>círculo</b> de centro O e raio 4 cm. Sinal de O\': círculo de centro O\' e raio 5 cm. Sinal dos dois: a <b>interseção</b> dos dois círculos (a zona pintada). Só <b>G e H</b> recebem sinal dos dois routers; E só recebe de O e F só recebe de O\'.'
+  },
+  {
+    tit: 'O ponto de rega', esc: '1 cm representa 10 m',
+    txt: 'Aproveitou-se o espaço entre duas ruas para fazer um jardim. O ponto de rega deve ficar <b>à mesma distância das duas ruas</b> e <b>à mesma distância das árvores A e B</b>. Assinala o ponto de rega, P. Não apagues as linhas auxiliares.',
+    setup() { const V = mkPt(1.5, 1, 'V', { fixed: true }); return [mkLn(V, add(V, mul(dirv(rad(5)), 14.5)), 'seg', { fixed: true, lab: 'rua', labT: 13 }), mkLn(V, add(V, mul(dirv(rad(60)), 9.5)), 'seg', { fixed: true, lab: 'rua', labT: 8.4 }), V, mkPt(5.5, 7, 'A', { fixed: true, tag: 'árvore' }), mkPt(10, 2.5, 'B', { fixed: true, tag: 'árvore' })]; },
+    sol: () => { const V = gp('V'), u = dirv(rad(32.5)), m = perpBis(gp('A'), gp('B')), X = lineX(V, add(V, u), m.p, m.q); return [{ k: 'line', p: V, q: add(V, mul(u, 13)), type: 'seg', col: CO(3) }, { k: 'line', ...m, type: 'line', col: CO(2) }, { k: 'pt', p: X, n: 'P', col: CO(4) }]; },
+    stxt: 'À mesma distância das duas ruas: <b>bissetriz</b> do ângulo formado pelas ruas. À mesma distância das árvores: <b>mediatriz</b> de [AB]. O ponto de rega P é a <b>interseção</b> das duas linhas.'
+  },
+  {
+    tit: 'A sala hexagonal', esc: '1 cm representa 1 m',
+    txt: 'A sala tem a forma do hexágono irregular [ABCDEF]. Quer-se pôr um ponto de luz L <b>à mesma distância dos cantos A e C</b> e a <b>exatamente 4 m do canto E</b>. Assinala a posição de L.',
+    setup() { const V = [[2, 2, 'A'], [9, 1, 'B'], [14, 3.5, 'C'], [14, 8, 'D'], [7.5, 9.5, 'E'], [2, 7, 'F']].map(([x, y, n]) => mkPt(x, y, n, { fixed: true })); return [...V.map((p, i) => mkLn(p, V[(i + 1) % 6], 'seg', { fixed: true })), ...V]; },
+    sol: () => { const m = perpBis(gp('A'), gp('C')), X = circleLine(gp('E'), 4, m.p, m.q).sort((a, b) => a.y - b.y)[0], room = [{ k: 'poly', v: 'ABCDEF'.split('').map(gp) }]; return [{ k: 'line', ...m, type: 'line', col: CO(2), clip: room }, { k: 'circ', c: gp('E'), r: 4, col: CO(1), clip: room }, { k: 'pt', p: X, n: 'L', col: CO(4) }]; },
+    stxt: 'À mesma distância de A e de C: <b>mediatriz</b> de [AC]. A 4 m de E: <b>circunferência</b> de centro E e raio 4 cm. As duas linhas cortam-se em dois pontos, mas só um está <b>dentro da sala</b>: é aí que fica o ponto de luz L.'
+  },
+  {
+    tit: 'O banco do jardim', esc: '1 cm representa 10 m',
+    txt: 'No jardim retangular vai colocar-se um banco <b>mais perto da entrada A do que da entrada B</b> e a <b>menos de 30 m</b> do lago L. Pinta a região onde o banco pode ficar.',
+    setup: () => { const a = P(1, 1), b = P(15, 1), c = P(15, 9), d = P(1, 9); return [mkLn(a, b, 'seg', { fixed: true }), mkLn(b, c, 'seg', { fixed: true }), mkLn(c, d, 'seg', { fixed: true }), mkLn(d, a, 'seg', { fixed: true }), mkPt(1, 6.5, 'A', { fixed: true, tag: 'entrada' }), mkPt(15, 3, 'B', { fixed: true, tag: 'entrada' }), mkPt(7, 6, 'L', { fixed: true, tag: 'lago' })]; },
+    sol: () => { const A = gp('A'), B = gp('B'), L = gp('L'), m = perpBis(A, B), side = Math.sign(crs(sub(m.q, m.p), sub(A, m.p))); return [{ k: 'line', ...m, type: 'line', col: CO(2), dash: true }, { k: 'circ', c: L, r: 3, col: CO(1), dash: true }, { k: 'reg', parts: [{ k: 'rect', a: P(1, 1), b: P(15, 9) }, { k: 'half', p: m.p, q: m.q, side }, { k: 'disk', c: L, r: 3 }], col: CO(3), a: 0.34 }]; },
+    stxt: 'Mais perto de A do que de B: <b>semiplano</b> limitado pela mediatriz de [AB] que contém A. A menos de 30 m do lago: interior do <b>círculo</b> de centro L e raio 3 cm. O banco pode ficar na região pintada, a <b>interseção</b> das duas regiões. As linhas estão a tracejado porque não fazem parte da região («mais perto» e «menos de»).'
+  },
+  {
+    tit: 'O canteiro triangular', esc: '1 cm representa 1 m',
+    txt: 'O canteiro [ABC] tem uma torneira no canto B. <b>Pinta</b> a região dos pontos do canteiro que estão a <b>menos de 3 m de B</b> e <b>mais perto do muro [BC] do que do muro [BA]</b>.',
+    setup() { const A = mkPt(2, 1.5, 'A', { fixed: true }), B = mkPt(13, 1.5, 'B', { fixed: true, tag: 'torneira' }), C0 = mkPt(8.5, 9, 'C', { fixed: true }); return [mkLn(A, B, 'seg', { fixed: true }), mkLn(B, C0, 'seg', { fixed: true }), mkLn(C0, A, 'seg', { fixed: true }), A, B, C0]; },
+    sol: () => { const A = gp('A'), B = gp('B'), C0 = gp('C'), u = nrm(add(nrm(sub(A, B)), nrm(sub(C0, B)))), q = add(B, u), X = lineX(B, q, A, C0), side = Math.sign(crs(sub(q, B), sub(C0, B))), tri = { k: 'poly', v: [A, B, C0] }; return [{ k: 'line', p: B, q: X, type: 'seg', col: CO(3), dash: true }, { k: 'circ', c: B, r: 3, col: CO(1), dash: true, clip: [tri] }, { k: 'reg', parts: [tri, { k: 'disk', c: B, r: 3 }, { k: 'half', p: B, q, side }], col: CO(4), a: 0.34 }]; },
+    stxt: 'Mais perto de [BC] do que de [BA]: a parte do ângulo ABC que fica do lado de C da <b>bissetriz</b> do ângulo ABC. A menos de 3 m de B: interior do <b>círculo</b> de centro B e raio 3 cm. A região pedida é a <b>interseção</b> (pintada). A bissetriz e o arco estão a tracejado porque não fazem parte da região.'
+  },
+  {
+    tit: 'A rota do barco', esc: '1 cm representa 1 km',
+    txt: 'Um barco navega sempre <b>à mesma distância dos faróis A e B</b>. Junto ao rochedo R é perigoso navegar a <b>menos de 2 km</b>. Desenha a rota do barco e assinala a parte da rota que é perigosa. Qual é, aproximadamente, o comprimento dessa parte?',
+    setup: () => [mkPt(4, 9, 'A', { fixed: true, tag: 'farol' }), mkPt(12, 9, 'B', { fixed: true, tag: 'farol' }), mkPt(9, 4.5, 'R', { fixed: true, tag: 'rochedo' })],
+    sol: () => { const m = perpBis(gp('A'), gp('B')), X = P(8, 4.5 + Math.sqrt(3)), Y = P(8, 4.5 - Math.sqrt(3)); return [{ k: 'line', ...m, type: 'line', col: CO(2) }, { k: 'circ', c: gp('R'), r: 2, col: CO(1), dash: true }, { k: 'line', p: X, q: Y, type: 'seg', col: T.ko, w: 5 }, { k: 'pt', p: X, n: 'X', col: CO(4) }, { k: 'pt', p: Y, n: 'Y', col: CO(4) }]; },
+    stxt: 'A rota é a <b>mediatriz</b> de [AB]. A zona de perigo é o interior do <b>círculo</b> de centro R e raio 2 cm. A parte perigosa da rota é o segmento [XY], entre os dois pontos onde a mediatriz corta a circunferência. Medindo, XY ≈ 3,5 cm, ou seja, cerca de <b>3,5 km</b>.'
+  },
+  {
+    tit: 'O posto de saúde', esc: '1 cm representa 1 km',
+    txt: 'Vai construir-se um posto de saúde à mesma distância das três aldeias A, B e C. Assinala o local do posto.',
+    setup: () => [mkPt(3, 3, 'A', { fixed: true, tag: 'aldeia' }), mkPt(12.5, 2.5, 'B', { fixed: true, tag: 'aldeia' }), mkPt(8, 8.8, 'C', { fixed: true, tag: 'aldeia' })],
+    sol: () => { const A = gp('A'), B = gp('B'), C0 = gp('C'), m1 = perpBis(A, B), m2 = perpBis(B, C0), m3 = perpBis(A, C0), X = lineX(m1.p, m1.q, m2.p, m2.q); return [{ k: 'line', ...m1, type: 'line', col: CO(2) }, { k: 'line', ...m2, type: 'line', col: CO(2) }, { k: 'line', ...m3, type: 'line', col: CO(2), dash: true, w: 1.4 }, { k: 'circ', c: X, r: dist(X, A), col: CO(1), dash: true, w: 1.5 }, { k: 'pt', p: X, n: 'S', col: CO(4) }]; },
+    stxt: 'À mesma distância de A e de B: mediatriz de [AB]. À mesma distância de B e de C: mediatriz de [BC]. O ponto S onde se cortam está à mesma distância das três aldeias (por isso, também está na mediatriz de [AC], a tracejado). A circunferência de centro S passa pelas três aldeias.'
+  },
+  {
+    tit: 'A fonte', esc: '1 cm representa 10 m',
+    txt: 'Um parque tem a forma do triângulo [ABC], limitado por três muros. Vai construir-se uma fonte à mesma distância dos três muros. Assinala o local da fonte.',
+    setup: () => { const A = mkPt(2, 1.5, 'A', { fixed: true }), B = mkPt(14, 2, 'B', { fixed: true }), C0 = mkPt(7, 9.3, 'C', { fixed: true }); return [mkLn(A, B, 'seg', { fixed: true }), mkLn(B, C0, 'seg', { fixed: true }), mkLn(C0, A, 'seg', { fixed: true }), A, B, C0]; },
+    sol: () => {
+      const A = gp('A'), B = gp('B'), C0 = gp('C'), a = dist(B, C0), b = dist(A, C0), c = dist(A, B), s = a + b + c;
+      const I = P((a * A.x + b * B.x + c * C0.x) / s, (a * A.y + b * B.y + c * C0.y) / s), r = Math.abs(crs(sub(B, A), sub(I, A))) / c;
+      const fa = lineX(A, I, B, C0), fb = lineX(B, I, A, C0), fc = lineX(C0, I, A, B);
+      return [{ k: 'line', p: A, q: fa, type: 'seg', col: CO(3) }, { k: 'line', p: B, q: fb, type: 'seg', col: CO(3) }, { k: 'line', p: C0, q: fc, type: 'seg', col: CO(3), dash: true, w: 1.4 }, { k: 'circ', c: I, r, col: CO(1), dash: true, w: 1.5 }, { k: 'pt', p: I, n: 'F', col: CO(4) }];
+    },
+    stxt: 'À mesma distância dos muros AB e AC: <b>bissetriz</b> do ângulo BAC. À mesma distância dos muros AB e BC: <b>bissetriz</b> do ângulo ABC. A fonte F fica onde as duas bissetrizes se cortam; por isso também está na bissetriz do ângulo ACB (a tracejado). A circunferência de centro F toca nos três muros.'
+  },
+  {
+    tit: 'O prato partido', esc: '1 cm representa 2 cm',
+    txt: 'Encontrou-se um pedaço de um prato redondo (o arco desenhado). Encontra o <b>centro</b> do prato e desenha o prato completo. Qual era o diâmetro do prato?',
+    setup: () => [mkCi(P(8, 6.2), 5, { fixed: true, iv: [[rad(205), rad(335)]] })],
+    sol: () => { const c = P(8, 6.2), p = t => add(c, mul(dirv(rad(t)), 5)), A = p(215), B = p(270), C0 = p(325), m1 = perpBis(A, B), m2 = perpBis(B, C0); return [{ k: 'pt', p: A, n: 'P', col: CO(4) }, { k: 'pt', p: B, n: 'Q', col: CO(4) }, { k: 'pt', p: C0, n: 'R', col: CO(4) }, { k: 'line', p: A, q: B, type: 'seg', col: CO(1), dash: true, w: 1.5 }, { k: 'line', p: B, q: C0, type: 'seg', col: CO(1), dash: true, w: 1.5 }, { k: 'line', ...m1, type: 'line', col: CO(2) }, { k: 'line', ...m2, type: 'line', col: CO(2) }, { k: 'pt', p: c, n: 'O', col: CO(4) }, { k: 'circ', c, r: 5, col: CO(3), dash: true }]; },
+    stxt: 'Marca três pontos P, Q e R no arco. O centro está à mesma distância de P e de Q (na <b>mediatriz</b> da corda [PQ]) e à mesma distância de Q e de R (na mediatriz de [QR]). O centro O é a <b>interseção</b> das duas mediatrizes. O raio OP mede 5 cm, ou seja, 10 cm no prato: o diâmetro era de <b>20 cm</b>.'
+  },
+  {
+    tit: 'O hexágono regular', esc: '',
+    txt: 'Usando só o compasso e a régua, constrói um <b>hexágono regular</b> inscrito na circunferência de centro O que passa por A. Explica porque é que o lado do hexágono é igual ao raio.',
+    setup: () => [mkPt(8, 5, 'O', { fixed: true }), mkPt(11.2, 5, 'A', { fixed: true })],
+    sol: () => { const O = gp('O'), r = dist(O, gp('A')), V = [0, 60, 120, 180, 240, 300].map(t => add(O, mul(dirv(rad(t)), r))); return [{ k: 'circ', c: O, r, col: CO(1) }, ...V.slice(1).map((p, i) => ({ k: 'pt', p, n: 'BCDEF'[i], col: CO(4) })), ...V.map((p, i) => ({ k: 'line', p, q: V[(i + 1) % 6], type: 'seg', col: CO(3) }))]; },
+    stxt: 'Traça a circunferência de centro O e raio OA. Sem mudar a abertura do compasso, põe a ponta seca em A e marca B na circunferência; depois em B marca C, e assim por diante: cabem <b>exatamente seis</b> aberturas. Os triângulos OAB, OBC, … são <b>equiláteros</b> (os três lados medem o raio), por isso cada ângulo ao centro tem 60° e 6 × 60° = 360°.'
+  },
+  {
+    tit: 'Entre duas estradas', esc: '1 cm representa 1 km',
+    txt: 'Duas estradas são <b>paralelas</b>. Vai construir-se uma bomba de gasolina <b>à mesma distância das duas estradas</b> e a <b>3 km da aldeia V</b>. Assinala os locais possíveis.',
+    setup: () => [mkLn(P(-1, 1.5), P(17, 3.3), 'line', { fixed: true, lab: 'estrada', labT: 16.4 }), mkLn(P(-1, 7.5), P(17, 9.3), 'line', { fixed: true, lab: 'estrada', labT: 16.4 }), mkPt(6.5, 3, 'V', { fixed: true, tag: 'aldeia' })],
+    sol: () => { const H1 = P(2, 1.8), n = rot90(nrm(P(18, 1.8))), H2 = lineX(H1, add(H1, n), P(-1, 7.5), P(17, 9.3)), m = perpBis(H1, H2), X = circleLine(gp('V'), 3, m.p, m.q); return [{ k: 'line', p: H1, q: H2, type: 'seg', col: CO(1), dash: true, w: 1.5 }, { k: 'ra', v: H1, a: P(17, 3.3), b: H2, col: CO(1) }, { k: 'line', ...m, type: 'line', col: CO(2) }, { k: 'circ', c: gp('V'), r: 3, col: CO(1) }, ...X.map((p, i) => ({ k: 'pt', p, n: 'G' + (i + 1), col: CO(4) }))]; },
+    stxt: 'Traça um segmento [H₁H₂] perpendicular às duas estradas. A sua <b>mediatriz</b> é a reta paralela às estradas, a meio caminho entre elas: são os pontos à mesma distância das duas estradas. A 3 km de V: <b>circunferência</b> de centro V e raio 3 cm. Há <b>dois</b> locais possíveis, G1 e G2.'
+  },
+  {
+    tit: 'As três escolas', esc: '1 cm representa 1 km',
+    txt: 'Os alunos vão para a escola que fica mais perto de casa. <b>Pinta</b>, no mapa, a zona das casas que ficam <b>mais perto da escola A</b> do que das escolas B e C.',
+    setup: () => { const a = P(1, 1), b = P(15, 1), c = P(15, 9), d = P(1, 9); return [mkLn(a, b, 'seg', { fixed: true }), mkLn(b, c, 'seg', { fixed: true }), mkLn(c, d, 'seg', { fixed: true }), mkLn(d, a, 'seg', { fixed: true }), mkPt(4, 5.5, 'A', { fixed: true, tag: 'escola' }), mkPt(12, 8, 'B', { fixed: true, tag: 'escola' }), mkPt(11, 2, 'C', { fixed: true, tag: 'escola' })]; },
+    sol: () => { const A = gp('A'), B = gp('B'), C0 = gp('C'), mab = perpBis(A, B), mac = perpBis(A, C0), mbc = perpBis(B, C0), sd = m => Math.sign(crs(sub(m.q, m.p), sub(A, m.p))), map = [{ k: 'rect', a: P(1, 1), b: P(15, 9) }]; return [{ k: 'line', ...mab, type: 'line', col: CO(2), clip: map }, { k: 'line', ...mac, type: 'line', col: CO(2), clip: map }, { k: 'line', ...mbc, type: 'line', col: CO(2), dash: true, w: 1.4, clip: map }, { k: 'reg', parts: [...map, { k: 'half', p: mab.p, q: mab.q, side: sd(mab) }, { k: 'half', p: mac.p, q: mac.q, side: sd(mac) }], col: CO(3), a: 0.34 }]; },
+    stxt: 'Mais perto de A do que de B: semiplano limitado pela <b>mediatriz</b> de [AB] que contém A. Mais perto de A do que de C: semiplano limitado pela mediatriz de [AC] que contém A. A zona da escola A é a <b>interseção</b> dos dois semiplanos (pintada). Repara que as três mediatrizes se cortam num só ponto.'
+  }
+];
+
+// ---------- modos ----------
+function loadScene(list) { liveKey = skey(); objs = list; undoSt = []; dpts = []; msSel = []; C.on = false; R.on = false; R.L = 15; dirty(); if (cw) fit(); }
+function setMode(m) {
+  saveSt();
+  mode = m; solOn = false; locOn = false;
+  if (m === 'livre' && !restoreSt()) loadScene([]);
+  if (m === 'guiada') loadG(gi);
+  if (m === 'desc') { loadDesc(di); return; }
+  if (m === 'prob') loadP(pi);
+  renderModes(); setTool(m === 'guiada' ? 'compasso' : 'mover', true); commit();
+}
+function loadG(i, fresh) { saveSt(); gi = i; if (fresh) forget(); else if (restoreSt()) return; gCur = 0; gDone = false; uid = 1; loadScene(GUIAS[i].setup()); }
+function loadDesc(i) { saveSt(); di = i; locOn = false; if (!restoreSt()) { uid = 1; loadScene(DESC[i].setup()); } renderModes(); setTool('ponto', true); commit(); }
+function loadP(i) { saveSt(); pi = i; solOn = false; if (!restoreSt()) { uid = 1; loadScene(PROBS[i].setup()); } }
+
+// ---------- interface ----------
+const ICON = {
+  mover: '<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>',
+  ponto: '<circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 4v3.5M12 16.5V20M4 12h3.5M16.5 12H20"/>',
+  regua: '<rect x="2.5" y="8.5" width="19" height="7" rx="1.5"/><path d="M2.5 15.5h19" stroke-width="2.6"/><path d="M7 8.5v2.2M12 8.5v2.2M17 8.5v2.2" stroke-opacity="0.5"/>',
+  compasso: '<rect x="2" y="9.8" width="20" height="4.4" rx="2"/><circle cx="6.5" cy="12" r="3.2" fill="var(--bgbtn)"/><circle cx="17" cy="12" r="3.2" fill="var(--bgbtn)"/><circle cx="17" cy="12" r="1.2" fill="currentColor"/>',
+  lapis: '<path d="M4.5 19.5l1.2-4.6L15.4 5.2a1.4 1.4 0 0 1 2 0l1.4 1.4a1.4 1.4 0 0 1 0 2L9.1 18.3z"/><path d="M13.5 7.1l3.4 3.4"/>',
+  lapisT: '<path d="M7.5 14.5l.8-3.3 7.2-7.2 2.5 2.5-7.2 7.2z"/><path d="M3 20h3M9 20h3M15 20h3M20.5 20h1" stroke-width="2"/>',
+  medir: '<path d="M4 17L20 7"/><path d="M4 17l1.2-3.8M4 17l3.8-.2M20 7l-3.8.2M20 7l-1.2 3.8"/>',
+  pintar: '<path d="M19 11l-8-8-7.5 7.5a2 2 0 0 0 0 2.8l4.2 4.2a2 2 0 0 0 2.8 0z"/><path d="M12 2l2 2"/><path d="M4 12h12"/><path d="M20 15.5c1.2 1.5 1.5 2.4 1.5 3.2a2 2 0 1 1-4 0c0-.8.3-1.7 1.5-3.2z" fill="currentColor" stroke="none"/>',
+  tracejar: '<path d="M4 18l3-3M10 12l3-3M16 6l3-3" stroke-width="2.2"/><path d="M13 20h7" stroke-dasharray="2.5 2.5" stroke-width="1.8"/>',
+  apagar: '<path d="M5 15.5L13.5 7a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L13.5 19H8.5z"/><path d="M10.5 10l5 5"/><path d="M4 19h16"/>'
+};
+const NOMES = {
+  mover: 'Mover', ponto: 'Ponto', regua: 'Régua', compasso: 'Compasso',
+  lapis: 'Lápis', lapisT: 'Tracejado', medir: 'Medir', pintar: 'Pintar',
+  tracejar: 'Tracejar', apagar: 'Apagar'
+};
+
+function toolBtn(k) {
+  return `<button class="tb" type="button" data-t="${k}" title="${NOMES[k]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg><span>${NOMES[k]}</span></button>`;
+}
+
+function buildUI() {
+  const g1 = ['mover', 'ponto'].map(toolBtn).join('');
+  const g2 = ['regua', 'compasso'].map(toolBtn).join('');
+  const g3 = ['lapis', 'lapisT'].map(toolBtn).join('');
+  const g4 = ['medir', 'pintar', 'tracejar', 'apagar'].map(toolBtn).join('');
+
+  $('barra').innerHTML =
+    `<div class="tb-group">${g1}</div><span class="sep"></span>` +
+    `<div class="tb-group">${g2}</div><span class="sep"></span>` +
+    `<div class="tb-group">${g3}</div><span class="sep"></span>` +
+    `<div class="tb-group">${g4}</div>` +
+    `<div class="tb-actions"><span class="sep"></span>` +
+    `<button class="tb tb-act" type="button" data-a="undo" title="Desfazer (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Desfazer</span></button>` +
+    `<button class="tb tb-act" type="button" data-a="clear" title="Apagar as tuas construções"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6.5 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5L17.5 7"/></svg><span>Limpar</span></button>` +
+    `<button class="tb tb-act" type="button" data-a="fit" title="Voltar à vista inicial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg><span>Vista</span></button>` +
+    `<button class="tb tb-act" type="button" data-a="copy" title="Copiar imagem da folha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Copiar</span></button>` +
+    `</div>`;
+
+  $('barra').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.t) setTool(b.dataset.t);
+    else if (b.dataset.a === 'undo') undo();
+    else if (b.dataset.a === 'clear') {
+      if (!objs.some(o => !o.fixed) && !dpts.length) { note('A folha já está limpa.'); return; }
+      pushU(); objs = objs.filter(o => o.fixed); dpts = []; msSel = []; commit();
+      note('As tuas construções foram apagadas. Podes desfazer com Ctrl+Z.');
+    }
+    else if (b.dataset.a === 'fit') { fit(); req(); }
+    else if (b.dataset.a === 'copy') copyImage();
+  });
+
+  $('opcoes').innerHTML =
+    `<div id="ctxbar" class="ctxbar"></div>` +
+    `<div class="global-opts">` +
+      `<div class="cores" aria-label="Cor do traço"><span class="ctx-label">Cor:</span>` +
+        T.cores.map((c, i) => `<button class="cor" type="button" data-c="${i}" title="${c[0]}" aria-label="${c[0]}" style="background:${c[2]}"></button>`).join('') +
+      `</div>` +
+      `<label class="opt-chk"><input type="checkbox" id="oGrid" checked> Quadrícula (1 cm)</label>` +
+      `<label class="opt-chk"><input type="checkbox" id="oComp"> Comprimentos</label>` +
+    `</div>`;
+
+  $('opcoes').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.c !== undefined) { cor = +b.dataset.c; renderCtx(); req(); return; }
+    const a = b.dataset.a;
+    if (a === 'r-' || a === 'r+') { showCompass(); C.r = clamp(Math.round((C.r + (a === 'r+' ? 0.1 : -0.1)) * 10) / 10, 0.3, 15); commit(); renderCtx(); }
+    if (a === 'R-' || a === 'R+') { showCompass(); C.r = clamp(Math.round(C.r + (a === 'R+' ? 1 : -1)), 1, 15); commit(); renderCtx(); }
+    if (a === 'L-' || a === 'L+') { showRuler(); R.L = clamp(Math.round(R.L) + (a === 'L+' ? 5 : -5), 3, 80); renderCtx(); req(); }
+    if (a === 'hideC') { if (C.on) C.on = false; else showCompass(); renderCtx(); req(); }
+    if (a === 'hideR') { if (R.on) R.on = false; else showRuler(); renderCtx(); req(); }
+    if (a === 'msClr') { pushU(); objs = objs.filter(o => o.t !== 'ms'); msSel = []; commit(); }
+  });
+  $('opcoes').addEventListener('change', e => {
+    const t = e.target;
+    if (t.id === 'oGrid') opt.grid = t.checked;
+    if (t.id === 'oComp') opt.comp = t.checked;
+    if (t.name === 'pd') penDash = t.value === '1';
+    if (t.name === 'rk') rKind = t.value;
+    if (t.name === 'mk') { mKind = t.value; msSel = []; showNote(); }
+    req();
+  });
+
+  $('modos').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !b.dataset.m) return;
+    if (b.dataset.m !== mode) setMode(b.dataset.m);
+  });
+
+  const onPanel = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const a = b.dataset.a;
+    if (a === 'g') { loadG(+b.dataset.i); setTool('compasso', true); commit(); }
+    else if (a === 'gauto') gAuto();
+    else if (a === 'greset') { loadG(gi, true); setTool('compasso', true); commit(); }
+    else if (a === 'd') loadDesc(+b.dataset.i);
+    else if (a === 'loc') { locOn = !locOn; locT = performance.now(); renderPanel(); req(); }
+    else if (a === 'dclr') { pushU(); dpts = []; saveSt(); renderPanel(); req(); }
+    else if (a === 'p') { loadP(+b.dataset.i); setTool('mover', true); commit(); }
+    else if (a === 'sol') { solOn = !solOn; solT = performance.now(); renderPanel(); req(); }
+  };
+  $('painel').addEventListener('click', onPanel);
+
+  // Painel retrátil
+  const ws = $('workspace'), btnPanel = $('btnPanel');
+  btnPanel.addEventListener('click', () => {
+    const hidden = ws.classList.toggle('panel-hidden');
+    btnPanel.classList.toggle('active', !hidden);
+    requestAnimationFrame(() => resize());
+  });
+
+  // Modal de Comandos
+  const modal = $('helpModal');
+  const openHelp = () => modal.classList.add('open');
+  const closeHelp = () => modal.classList.remove('open');
+  $('btnHelp').addEventListener('click', openHelp);
+  $('btnHelpClose').addEventListener('click', closeHelp);
+  modal.addEventListener('click', e => { if (e.target === modal) closeHelp(); });
+
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+    if (e.key === 'Escape') {
+      if (modal.classList.contains('open')) { closeHelp(); return; }
+      msSel = []; act = null; req();
+    }
+  });
+}
+
+function setTool(t, quiet) {
+  tool = t; msSel = []; tmpTool(null); lastHoverSig = '';
+  if (t === 'lapis') penDash = false;
+  if (t === 'lapisT') penDash = true;
+  if (t === 'compasso') showCompass();
+  if (t === 'regua') showRuler();
+  document.querySelectorAll('#barra .tb[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  cv.style.cursor = 'default';
+  renderCtx(); if (!quiet) noteTmp = null; showNote(); req();
+}
+
+function renderCtx() {
+  const el = $('ctxbar'); if (!el) return;
+  let h = '';
+  if (tool === 'compasso') {
+    h = `<span class="ab"><span class="ctx-label">Abertura</span>` +
+      `<button type="button" data-a="R-" title="−1 cm">−1</button>` +
+      `<button type="button" data-a="r-" title="−0,1 cm">−</button>` +
+      `<b>${fmt(C.r, 2)} cm</b>` +
+      `<button type="button" data-a="r+" title="+0,1 cm">+</button>` +
+      `<button type="button" data-a="R+" title="+1 cm">+1</button></span>` +
+      `<span class="ctx-seg"><span class="ctx-label">Traço:</span>` +
+      `<label><input type="radio" name="pd" value="0"${penDash ? '' : ' checked'}> cheio</label>` +
+      `<label><input type="radio" name="pd" value="1"${penDash ? ' checked' : ''}> tracejado</label></span>` +
+      `<button type="button" data-a="hideC">${C.on ? 'Esconder' : 'Mostrar'} compasso</button>`;
+  } else if (tool === 'regua') {
+    h = `<span class="ab"><span class="ctx-label">Comprimento</span>` +
+      `<button type="button" data-a="L-" title="Encolher a régua">−</button>` +
+      `<b>${fmt(R.L, 1)} cm</b>` +
+      `<button type="button" data-a="L+" title="Esticar a régua">+</button></span>` +
+      `<button type="button" data-a="hideR">${R.on ? 'Esconder' : 'Mostrar'} régua</button>`;
+  } else if (tool === 'lapis' || tool === 'lapisT') {
+    h = `<span class="ctx-seg"><span class="ctx-label">Traçar:</span>` +
+      `<label><input type="radio" name="rk" value="seg"${rKind === 'seg' ? ' checked' : ''}> segmento</label>` +
+      `<label><input type="radio" name="rk" value="line"${rKind === 'line' ? ' checked' : ''}> reta</label></span>` +
+      `<button type="button" data-a="hideR">${R.on ? 'Esconder' : 'Mostrar'} régua</button>`;
+  } else if (tool === 'medir') {
+    h = `<span class="ctx-seg"><span class="ctx-label">Medir:</span>` +
+      `<label><input type="radio" name="mk" value="d"${mKind === 'd' ? ' checked' : ''}> distância</label>` +
+      `<label><input type="radio" name="mk" value="a"${mKind === 'a' ? ' checked' : ''}> ângulo</label></span>` +
+      `<button type="button" data-a="msClr">Apagar medições</button>`;
+  }
+  el.innerHTML = h;
+  el.style.display = h ? '' : 'none';
+  document.querySelectorAll('#opcoes .cor').forEach(b => b.classList.toggle('on', +b.dataset.c === cor));
+}
+
+function renderModes() {
+  const M = [['livre', 'Construção livre'], ['guiada', 'Construções guiadas'], ['desc', 'Descoberta'], ['prob', 'Problemas']];
+  $('modos').innerHTML = M.map(([k, n]) => `<button type="button" data-m="${k}" class="${k === mode ? 'on' : ''}">${n}</button>`).join('');
+}
+
+const chips = (list, sel, a) => `<div class="chips">${list.map((n, i) => `<button type="button" data-a="${a}" data-i="${i}" class="${i === sel ? 'on' : ''}${hasWork(a + i) ? ' tem' : ''}">${n}</button>`).join('')}</div>`;
+
+function renderPanel() {
+  const top = $('escolha'), el = $('painelBody');
+  let h = '', ch0 = '';
+
+  if (mode === 'livre') {
+    h = `<div class="panel-head"><span class="panel-kicker">Exploração</span></div>` +
+      `<h3>Construção livre</h3>` +
+      `<p>Usa a régua não graduada e o compasso como numa folha quadriculada. Experimenta:</p>` +
+      `<ol class="ideias">` +
+        `<li>Marca dois pontos e constrói a <b>mediatriz</b> do segmento que os une.</li>` +
+        `<li>Constrói o <b>ponto médio</b> de um segmento usando só a régua e o compasso.</li>` +
+        `<li>Constrói um <b>triângulo equilátero</b> de lado 4 cm.</li>` +
+        `<li>Constrói um ângulo de 60° e a sua <b>bissetriz</b>. Mede os ângulos obtidos.</li>` +
+        `<li>Pinta a região dos pontos que estão a menos de 3 cm de A <b>e</b> mais perto de A do que de B.</li>` +
+      `</ol>`;
+  } else if (mode === 'guiada') {
+    const g = GUIAS[gi], st = g.steps, pct = Math.round((Math.min(gCur, st.length) / st.length) * 100);
+    ch0 = `<div class="pgrp">Construções guiadas</div>` + chips(GUIAS.map(x => x.nome), gi, 'g');
+    h = `<div class="panel-head"><span class="panel-kicker">Passo a passo</span></div>` +
+      `<h3>${g.nome}</h3>` +
+      `<div class="progress-wrap"><div class="progress-meta"><span>${gCur >= st.length ? 'Construção concluída' : `Passo ${gCur + 1} de ${st.length}`}</span><span>${pct}%</span></div>` +
+      `<div class="progress-bar"><div class="progress-fill${gCur >= st.length ? ' done' : ''}" style="width:${pct}%"></div></div></div>` +
+      `<ol class="passos">${st.map((s, i) => `<li class="${i < gCur ? 'feito' : i === gCur ? 'atual' : ''}">${typeof s.t === 'function' ? s.t() : s.t}</li>`).join('')}</ol>` +
+      (gCur < st.length
+        ? `<div class="bts"><button type="button" class="btn-prim" data-a="gauto">Fazer este passo por mim</button><button type="button" class="btn-sec" data-a="greset">Recomeçar</button></div>`
+        : `<div class="concl"><span class="concl-title">Muito bem!</span>${g.concl}</div><div class="bts"><button type="button" class="btn-sec" data-a="greset">Recomeçar</button></div>`);
+  } else if (mode === 'desc') {
+    const D = DESC[di]; let ok = 0; for (const p of dpts) if (D.test(p).ok) ok++;
+    ch0 = `<div class="pgrp">Atividades de descoberta</div>` + chips(DESC.map(x => x.nome), di, 'd');
+    h = `<div class="panel-head"><span class="panel-kicker">Descoberta</span></div>` +
+      `<h3>${D.nome}</h3>` +
+      `<p>${D.txt}</p>` +
+      `<p>Os pontos ficam <span class="ok">verdes</span> se cumprirem a condição e <span class="ko">vermelhos</span> se não cumprirem${D.tol ? ' (tolerância de 1 mm)' : ''}.${D.drag ? ' Com a ferramenta Mover, podes arrastar os pontos dados e ver o que acontece.' : ''}</p>` +
+      `<div class="cont"><span class="pill-stat ok">✓ ${ok}</span><span class="pill-stat ko">✗ ${dpts.length - ok}</span></div>` +
+      `<div class="bts"><button type="button" class="btn-prim" data-a="loc">${locOn ? 'Esconder' : 'Revelar'} o lugar geométrico</button><button type="button" class="btn-sec" data-a="dclr">Apagar pontos</button></div>` +
+      (locOn ? `<div class="concl">${D.concl}</div>` : '');
+  } else {
+    const p = PROBS[pi];
+    const grp = (x0, x1) => `<div class="chips chips-num">${PROBS.slice(x0, x1).map((q, k) => `<button type="button" data-a="p" data-i="${x0 + k}" class="${x0 + k === pi ? 'on' : ''}${hasWork('p' + (x0 + k)) ? ' tem' : ''}" title="${q.tit}">${x0 + k + 1}</button>`).join('')}</div>`;
+    ch0 = `<div class="pgrp">Aquecimento</div>${grp(0, 5)}<div class="pgrp">Desafios</div>${grp(5, PROBS.length)}`;
+    h = `<div class="panel-head"><span class="panel-kicker">${pi < 5 ? 'Aquecimento' : 'Desafio'} ${pi + 1} / ${PROBS.length}</span></div>` +
+      `<h3>${p.tit}</h3>` +
+      (p.esc ? `<p class="esc">Escala na planta: <b>${p.esc}</b></p>` : '') +
+      `<p>${p.txt}</p>` +
+      `<div class="bts"><button type="button" class="btn-prim" data-a="sol">${solOn ? 'Esconder' : 'Ver'} solução</button></div>` +
+      (solOn ? `<div class="concl sol">${p.stxt}</div>` : '') +
+      `<div class="prob-nav">` +
+        `<button type="button" class="btn-sec" data-a="p" data-i="${pi - 1}"${pi === 0 ? ' disabled' : ''}>← Anterior</button>` +
+        `<button type="button" class="btn-sec" data-a="p" data-i="${pi + 1}"${pi === PROBS.length - 1 ? ' disabled' : ''}>Seguinte →</button>` +
+      `</div>`;
+  }
+
+  top.innerHTML = ch0;
+  el.innerHTML = h;
+  const target = el.querySelector('.concl') || el.querySelector('li.atual');
+  if (target) {
+    const r = target.getBoundingClientRect(), pr = el.getBoundingClientRect();
+    if (r.bottom > pr.bottom || r.top < pr.top) target.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+}
+
+// ---------- arranque ----------
+buildUI();
+renderModes();
+setMode('livre');
+booted = true;
+new ResizeObserver(() => resize()).observe(cv);
+resize();
+showNote();
+window.__lugares = { draw, state: () => ({ objs, C, R, mode, tool, gCur, view }) };
+})();
+</script>
+</body>
+</html>

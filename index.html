@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lugares Geométricos · 9.º ano</title>
+<meta name="description" content="Apps interativas de Matemática do 9.º ano sobre lugares geométricos: circunferência e círculo, mediatriz de um segmento e bissetriz de um ângulo. Escolhe entre as versões Claro, Escuro, Tinta e Telemóvel.">
+<style>
+:root {
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --surface-subtle: #f8fafc;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: #eff6ff;
+  --accent-border: #bfdbfe;
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: Georgia, "Times New Roman", Cambria, serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.55 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(37, 99, 235, 0.08), transparent 36%),
+    radial-gradient(circle at 88% 12%, rgba(14, 165, 233, 0.07), transparent 34%);
+}
+
+.wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 36px 20px 44px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Cabeçalho */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+  flex: none;
+}
+.brand-icon svg { width: 24px; height: 24px; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  border: 1px solid var(--accent-border);
+}
+h1 {
+  margin: 0;
+  font-size: clamp(26px, 4.2vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+.subtitle {
+  margin: 0;
+  max-width: 680px;
+  font-size: 15.5px;
+  color: var(--text-secondary);
+}
+
+/* Banner discreto sugerido em ecrãs móveis */
+.mobile-tip {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 15px;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+}
+.mobile-tip strong { display: block; font-size: 14px; }
+.mobile-tip span { display: block; font-size: 12.5px; opacity: 0.9; }
+.mobile-tip-cta {
+  flex: none;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+@media (max-width: 680px) {
+  .mobile-tip { display: flex; }
+}
+
+/* Grelha das 4 edições */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  flex: 1;
+  align-content: start;
+}
+@media (max-width: 720px) {
+  .grid { grid-template-columns: 1fr; gap: 14px; }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px -12px rgba(15, 23, 42, 0.16);
+  border-color: var(--accent-border);
+}
+.card:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Mini-pré-visualização estilizada do estilo de cada versão */
+.preview {
+  height: 118px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--border);
+}
+
+/* 1. Claro */
+.preview-claro {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* 2. Escuro */
+.preview-escuro {
+  background-color: #0f141e;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+  border-bottom-color: #1e293b;
+}
+
+/* 3. Tinta */
+.preview-tinta {
+  background-color: #fbf7ee;
+  background-image:
+    linear-gradient(to right, rgba(34, 28, 24, 0.10) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 28, 24, 0.10) 1px, transparent 1px);
+  background-size: 22px 22px;
+  border-bottom-color: rgba(34, 28, 24, 0.35);
+}
+
+/* 4. Telemóvel */
+.preview-telemovel {
+  background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 50%, #f1f5f9 100%);
+}
+
+.preview svg { width: 100%; height: 100%; display: block; }
+
+.tag-corner {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1e293b;
+  border: 1px solid rgba(148, 163, 184, 0.38);
+  backdrop-filter: blur(4px);
+}
+.preview-escuro .tag-corner {
+  background: rgba(8, 20, 34, 0.88);
+  color: #9ff5ff;
+  border-color: rgba(56, 232, 255, 0.42);
+}
+.preview-tinta .tag-corner {
+  background: #fbf7ee;
+  color: #221c18;
+  border: 1px solid #221c18;
+  border-radius: 2px;
+  font-family: var(--font-serif);
+  font-style: italic;
+}
+
+.card-body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+}
+.card-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.card-desc {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  flex: 1;
+}
+.card-foot {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.card-url {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* Rodapé */
+footer {
+  margin-top: 30px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.feat-pill {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="brand-row">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="8.5" stroke-opacity="0.9"/>
+          <path d="M12 3.5v17" stroke-dasharray="2.5 2.5" stroke-opacity="0.7"/>
+          <circle cx="12" cy="12" r="2" fill="currentColor"/>
+        </svg>
+      </div>
+      <span class="badge">Matemática · 9.º ano</span>
+    </div>
+    <h1>Lugares Geométricos</h1>
+    <p class="subtitle">
+      Constrói com régua não graduada e compasso de barra, segue construções guiadas, descobre lugares geométricos e resolve 20 problemas com solução animada. Escolhe o estilo ou formato que preferires:
+    </p>
+  </header>
+
+  <a class="mobile-tip" href="telemovel.html">
+    <div>
+      <strong>Estás num telemóvel?</strong>
+      <span>Abre a versão dedicada com ecrã inteiro e ferramentas táteis no topo.</span>
+    </div>
+    <span class="mobile-tip-cta">Abrir →</span>
+  </a>
+
+  <main class="grid">
+    <!-- 1. CLARO -->
+    <a class="card" href="claro.html">
+      <div class="preview preview-claro" aria-hidden="true">
+        <span class="tag-corner">Clássico · Computador</span>
+        <svg viewBox="0 0 360 118" fill="none">
+          <circle cx="132" cy="59" r="38" fill="rgba(37,99,235,0.12)" stroke="#2563eb" stroke-width="2"/>
+          <line x1="92" y1="95" x2="262" y2="26" stroke="#0f172a" stroke-width="1.8"/>
+          <line x1="160" y1="14" x2="195" y2="106" stroke="#ea580c" stroke-width="1.8" stroke-dasharray="5 4"/>
+          <circle cx="132" cy="59" r="4" fill="#0f172a" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="168" cy="64" r="4.5" fill="#dc2626" stroke="#fff" stroke-width="1.5"/>
+          <rect x="206" y="47" width="96" height="22" rx="4" fill="rgba(226,232,240,0.85)" stroke="#64748b" stroke-width="1.2"/>
+          <line x1="206" y1="69" x2="302" y2="69" stroke="#2563eb" stroke-width="2.5"/>
+        </svg>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Versão Clara <span>→</span></h2>
+        <p class="card-desc">Folha branca moderna com contraste limpo, painel lateral recolhível e instrumentos translúcidos. Ideal para computador, tablet e projeção em sala de aula.</p>
+        <div class="card-foot">
+          <span>Abrir versão clara</span>
+          <span class="card-url">/claro</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- 2. ESCURO -->
+    <a class="card" href="escuro.html">
+      <div class="preview preview-escuro" aria-hidden="true">
+        <span class="tag-corner">Estúdio Escuro</span>
+        <svg viewBox="0 0 360 118" fill="none">
+          <circle cx="135" cy="59" r="38" fill="rgba(96,165,250,0.16)" stroke="#60a5fa" stroke-width="2"/>
+          <line x1="90" y1="94" x2="264" y2="25" stroke="#fb923c" stroke-width="2"/>
+          <circle cx="135" cy="59" r="4" fill="#f1f5f9"/>
+          <circle cx="171" cy="62" r="4.5" fill="#f87171"/>
+          <rect x="200" y="34" width="84" height="24" rx="7" fill="rgba(8,20,34,0.92)" stroke="#38e8ff" stroke-width="1.3"/>
+          <text x="242" y="50" text-anchor="middle" fill="#b8f8ff" font-family="ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700">r = 3,00 cm</text>
+          <rect x="200" y="68" width="98" height="22" rx="4" fill="rgba(30,41,59,0.78)" stroke="#64748b" stroke-width="1.2"/>
+          <line x1="200" y1="90" x2="298" y2="90" stroke="#60a5fa" stroke-width="2.6"/>
+        </svg>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Versão Escura <span>→</span></h2>
+        <p class="card-desc">Estúdio escuro em tons ardósia, instrumentos em vidro fumado, HUD ciano luminoso e cores de alto contraste. Mais confortável em ambientes com pouca luz.</p>
+        <div class="card-foot">
+          <span>Abrir versão escura</span>
+          <span class="card-url">/escuro</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- 3. TINTA -->
+    <a class="card" href="tinta.html">
+      <div class="preview preview-tinta" aria-hidden="true">
+        <span class="tag-corner">Gravura · Tramas</span>
+        <svg viewBox="0 0 360 118" fill="none">
+          <defs>
+            <pattern id="ht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="7" stroke="#221c18" stroke-width="0.9"/>
+              <line x1="0" y1="0" x2="7" y2="0" stroke="#221c18" stroke-width="0.7"/>
+            </pattern>
+          </defs>
+          <circle cx="135" cy="59" r="38" fill="url(#ht)" stroke="#221c18" stroke-width="1.6"/>
+          <line x1="88" y1="94" x2="262" y2="24" stroke="#221c18" stroke-width="1.3"/>
+          <circle cx="135" cy="59" r="3.5" fill="#221c18"/>
+          <rect x="202" y="42" width="88" height="26" fill="#fbf7ee" stroke="#221c18" stroke-width="1.4"/>
+          <rect x="205" y="45" width="82" height="20" fill="none" stroke="rgba(34,28,24,0.45)" stroke-width="0.8"/>
+          <text x="246" y="59" text-anchor="middle" fill="#221c18" font-family="Georgia,serif" font-size="11.5" font-weight="700">r = 3,00 cm</text>
+        </svg>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Versão Tinta <span>→</span></h2>
+        <p class="card-desc">Estética de tratado clássico de geometria em papel pergaminho, tipografia serifada e preenchimentos a tramas (hachuras) em vez de cores planas.</p>
+        <div class="card-foot">
+          <span>Abrir versão tinta</span>
+          <span class="card-url">/tinta</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- 4. TELEMÓVEL -->
+    <a class="card" href="telemovel.html">
+      <div class="preview preview-telemovel" aria-hidden="true">
+        <span class="tag-corner">Tátil · Claro/Escuro</span>
+        <svg viewBox="0 0 360 118" fill="none">
+          <rect x="132" y="10" width="96" height="98" rx="14" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+          <rect x="140" y="18" width="80" height="12" rx="4" fill="#eff6ff" stroke="#bfdbfe"/>
+          <circle cx="176" cy="56" r="18" fill="rgba(37,99,235,0.12)" stroke="#2563eb" stroke-width="1.6"/>
+          <circle cx="176" cy="56" r="2.5" fill="#0f172a"/>
+          <rect x="140" y="86" width="80" height="14" rx="5" fill="#f1f5f9" stroke="#cbd5e1"/>
+          <rect x="163" y="88.5" width="16" height="9" rx="3" fill="#2563eb"/>
+          <circle cx="211" cy="93" r="4" fill="#0f172a"/>
+        </svg>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Versão Telemóvel <span>→</span></h2>
+        <p class="card-desc">Interface móvel dedicada: ecrã inicial das 4 secções, barra de ferramentas tátil no topo, folha ampla, gaveta deslizante para enunciados e alternador Claro/Escuro.</p>
+        <div class="card-foot">
+          <span>Abrir versão telemóvel</span>
+          <span class="card-url">/telemovel</span>
+        </div>
+      </div>
+    </a>
+  </main>
+
+  <footer>
+    <div class="features">
+      <span class="feat-pill">Régua não graduada e compasso</span>
+      <span class="feat-pill">3 construções guiadas</span>
+      <span class="feat-pill">5 descobertas</span>
+      <span class="feat-pill">20 problemas</span>
+    </div>
+    <span>Antero Neves · Explicações de Matemática</span>
+  </footer>
+</div>
+</body>
+</html>
