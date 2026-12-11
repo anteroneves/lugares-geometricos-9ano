@@ -1194,6 +1194,80 @@ ol.passos li.atual::before {
   color: var(--text-muted);
   margin: -2px 0 8px;
 }
+
+/* Cartão de enunciado visível diretamente por cima da folha */
+.enunc-card {
+  flex: none;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 7px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.enunc-card-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.enunc-card-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.enunc-card-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.enunc-card-btns {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.enunc-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+}
+.enunc-mini-btn.prim {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+.enunc-card-body {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  max-height: 128px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-top: 2px;
+}
+.enunc-card-body b { color: var(--text); font-weight: 600; }
+.enunc-card-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+.enunc-card.collapsed .enunc-card-body { display: none; }
+@media (max-height: 460px) and (orientation: landscape) {
+  .enunc-card-body { max-height: 44px; font-size: 11.5px; }
+}
 </style>
 </head>
 <body>
@@ -1295,16 +1369,19 @@ ol.passos li.atual::before {
     </div>
   </section>
 
-  <button id="activityBar" class="activity-bar" type="button" aria-label="Abrir painel de atividade">
-    <span class="activity-bar-left">
-      <span id="activityDot" class="activity-dot"></span>
-      <span id="activitySummary" class="activity-summary">Toca para ver ideias</span>
-    </span>
-    <span class="activity-cta">
-      <span id="activityCtaLabel">Painel</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-    </span>
-  </button>
+  <section id="enuncCard" class="enunc-card" aria-label="Enunciado da atividade">
+    <div class="enunc-card-hd">
+      <div class="enunc-card-left">
+        <span id="activityDot" class="activity-dot"></span>
+        <span id="activitySummary" class="enunc-card-title">Construção livre</span>
+      </div>
+      <div class="enunc-card-btns">
+        <button id="btnEnuncTog" class="enunc-mini-btn" type="button" aria-label="Recolher ou mostrar enunciado">▴</button>
+        <button id="btnOpenSheet" class="enunc-mini-btn prim" type="button"><span id="activityCtaLabel">Lista</span> ▾</button>
+      </div>
+    </div>
+    <div id="enuncCardBody" class="enunc-card-body"></div>
+  </section>
 
   <main class="canvas-area">
     <div class="note-strip"><p id="note"></p></div>
@@ -3269,7 +3346,7 @@ const DESC = [
   }
 ];
 
-// ---------- problemas (30 problemas: 5 Aquecimento + 15 Desafios + 10 Provas Nacionais) ----------
+// ---------- problemas (33 problemas: 5 Aquecimento + 18 Desafios + 10 Provas Nacionais) ----------
 const lineX = (p1, q1, p2, q2) => xLL(mkLn(p1, q1, 'line'), mkLn(p2, q2, 'line'))[0];
 const perpBis = (a, b) => { const m = mid(a, b); return { p: m, q: add(m, rot90(sub(b, a))), m }; };
 function circleLine(c, r, p, q) { const d = sub(q, p); return lineCirc(p, d, c, r).map(t => add(p, mul(d, t))); }
@@ -3419,6 +3496,92 @@ const PROBS = [
     setup: () => { const a = P(1, 1), b = P(15, 1), c = P(15, 9), d = P(1, 9); return [mkLn(a, b, 'seg', { fixed: true }), mkLn(b, c, 'seg', { fixed: true }), mkLn(c, d, 'seg', { fixed: true }), mkLn(d, a, 'seg', { fixed: true }), mkPt(4, 5.5, 'A', { fixed: true, tag: 'escola' }), mkPt(12, 8, 'B', { fixed: true, tag: 'escola' }), mkPt(11, 2, 'C', { fixed: true, tag: 'escola' })]; },
     sol: () => { const A = gp('A'), B = gp('B'), C0 = gp('C'), mab = perpBis(A, B), mac = perpBis(A, C0), mbc = perpBis(B, C0), sd = m => Math.sign(crs(sub(m.q, m.p), sub(A, m.p))), map = [{ k: 'rect', a: P(1, 1), b: P(15, 9) }]; return [{ k: 'line', ...mab, type: 'line', col: CO(2), clip: map }, { k: 'line', ...mac, type: 'line', col: CO(2), clip: map }, { k: 'line', ...mbc, type: 'line', col: CO(2), dash: true, w: 1.4, clip: map }, { k: 'reg', parts: [...map, { k: 'half', p: mab.p, q: mab.q, side: sd(mab) }, { k: 'half', p: mac.p, q: mac.q, side: sd(mac) }], col: CO(3), a: 0.34 }]; },
     stxt: 'Mais perto de A do que de B: semiplano limitado pela <b>mediatriz</b> de [AB] que contém A. Mais perto de A do que de C: semiplano limitado pela mediatriz de [AC] que contém A. A zona da escola A é a <b>interseção</b> dos dois semiplanos (pintada). Repara que as três mediatrizes se cortam num só ponto.'
+  },
+  {
+    tit: 'O observatório de aves', esc: '1 cm representa 10 m',
+    txt: 'Dois caminhos partem do portão O formando um ângulo. Entre os dois caminhos existem um ninho protegido N e uma lagoa L. <b>Pinta</b> a zona entre os caminhos onde se pode instalar um observatório que fique <b>mais perto do caminho norte do que do caminho sul</b>, a <b>pelo menos 25 m de N</b> e a <b>menos de 40 m de L</b>.',
+    setup() {
+      const O = mkPt(1.5, 1.4, 'O', { fixed: true, tag: 'portão' });
+      const r2 = add(O, mul(dirv(rad(4)), 13.5)), r1 = add(O, mul(dirv(rad(56)), 9.6));
+      return [
+        mkLn(O, r2, 'ray', { fixed: true, lab: 'caminho sul', labT: 11.4 }),
+        mkLn(O, r1, 'ray', { fixed: true, lab: 'caminho norte', labT: 9.4 }),
+        O,
+        mkPt(5.4, 4.8, 'N', { fixed: true, tag: 'ninho' }),
+        mkPt(7.6, 5.2, 'L', { fixed: true, tag: 'lagoa' })
+      ];
+    },
+    sol: () => {
+      const O = gp('O'), N = gp('N'), L = gp('L');
+      const u1 = dirv(rad(56)), ub = dirv(rad(30)), p1 = add(O, u1), pb = add(O, ub);
+      const sideNorte = Math.sign(crs(sub(pb, O), sub(p1, O)));
+      const sideDentro = Math.sign(crs(sub(p1, O), sub(pb, O)));
+      const setorNorte = [{ k: 'half', p: O, q: pb, side: sideNorte }, { k: 'half', p: O, q: p1, side: sideDentro }];
+      return [
+        { k: 'line', p: O, q: pb, type: 'ray', col: CO(2), dash: true },
+        { k: 'circ', c: N, r: 2.5, col: CO(4), clip: setorNorte },
+        { k: 'circ', c: L, r: 4, col: CO(1), dash: true, clip: setorNorte },
+        { k: 'reg', parts: [...setorNorte, { k: 'out', c: N, r: 2.5 }, { k: 'disk', c: L, r: 4 }], col: CO(3), a: 0.36 }
+      ];
+    },
+    stxt: 'Mais perto do caminho norte do que do sul: metade do ângulo acima da <b>bissetriz</b> (a tracejado). A <b>pelo menos 25 m de N</b>: exterior (incluindo a circunferência, a traço <b>cheio</b>) de centro N e raio 2,5 cm. A <b>menos de 40 m de L</b>: interior do círculo (a <b>tracejado</b>) de centro L e raio 4 cm. A zona pedida é a interseção das três condições.'
+  },
+  {
+    tit: 'O posto de socorro na baía', esc: '1 cm representa 1 km',
+    txt: 'No mapa retangular estão assinaladas três ilhas A, B e C. <b>Pinta</b> a zona do mapa que fica <b>mais perto da ilha A do que de B e de C</b>, a <b>pelo menos 2 km de A</b> e a <b>menos de 4,5 km de A</b>.',
+    setup: () => {
+      const a = P(1, 1), b = P(15, 1), c = P(15, 9), d = P(1, 9);
+      return [
+        mkLn(a, b, 'seg', { fixed: true }), mkLn(b, c, 'seg', { fixed: true }), mkLn(c, d, 'seg', { fixed: true }), mkLn(d, a, 'seg', { fixed: true }),
+        mkPt(7.2, 4.8, 'A', { fixed: true, tag: 'ilha' }),
+        mkPt(12.8, 7.2, 'B', { fixed: true, tag: 'ilha' }),
+        mkPt(11.6, 1.8, 'C', { fixed: true, tag: 'ilha' })
+      ];
+    },
+    sol: () => {
+      const A = gp('A'), B = gp('B'), C0 = gp('C');
+      const mab = perpBis(A, B), mac = perpBis(A, C0);
+      const sd = m => Math.sign(crs(sub(m.q, m.p), sub(A, m.p)));
+      const map = [{ k: 'rect', a: P(1, 1), b: P(15, 9) }];
+      const vorA = [...map, { k: 'half', p: mab.p, q: mab.q, side: sd(mab) }, { k: 'half', p: mac.p, q: mac.q, side: sd(mac) }];
+      return [
+        { k: 'line', ...mab, type: 'line', col: CO(2), dash: true, clip: map },
+        { k: 'line', ...mac, type: 'line', col: CO(2), dash: true, clip: map },
+        { k: 'circ', c: A, r: 2, col: CO(4), clip: vorA },
+        { k: 'circ', c: A, r: 4.5, col: CO(1), dash: true, clip: vorA },
+        { k: 'reg', parts: [...vorA, { k: 'out', c: A, r: 2 }, { k: 'disk', c: A, r: 4.5 }], col: CO(3), a: 0.35 }
+      ];
+    },
+    stxt: 'Mais perto de A do que de B e de C: interseção dos dois semiplanos do lado de A das <b>mediatrizes</b> de [AB] e [AC] (a tracejado). A pelo menos 2 km e a menos de 4,5 km de A: <b>coroa circular</b> de centro A entre os raios 2 cm (fronteira <b>cheia</b>) e 4,5 cm (fronteira <b>tracejada</b>). A região pedida é a interseção das quatro condições.'
+  },
+  {
+    tit: 'O miradouro entre as estradas', esc: '1 cm representa 50 m',
+    txt: 'Duas estradas retilíneas cruzam-se em O. Quer-se construir um miradouro M (entre as duas estradas) que fique <b>à mesma distância das duas estradas</b>, <b>mais perto da quinta A do que da quinta B</b> e cuja <b>distância a A seja igual à distância entre as duas quintas A e B</b>. Assinala o ponto M.',
+    setup() {
+      const O = mkPt(1.5, 1.5, 'O', { fixed: true, tag: 'cruzamento' });
+      return [
+        mkLn(O, add(O, mul(dirv(rad(6)), 13.8)), 'ray', { fixed: true, lab: 'estrada', labT: 12.2 }),
+        mkLn(O, add(O, mul(dirv(rad(70)), 8.6)), 'ray', { fixed: true, lab: 'estrada', labT: 7.5 }),
+        O,
+        mkPt(6.2, 5.8, 'A', { fixed: true, tag: 'quinta' }),
+        mkPt(10.2, 6.8, 'B', { fixed: true, tag: 'quinta' })
+      ];
+    },
+    sol: () => {
+      const O = gp('O'), A = gp('A'), B = gp('B'), r = dist(A, B);
+      const ub = dirv(rad(38)), pb = add(O, ub), m = perpBis(A, B);
+      const X = circleLine(A, r, O, pb), M = dist(X[0], A) < dist(X[0], B) ? X[0] : X[1];
+      const sideA = Math.sign(crs(sub(m.q, m.p), sub(A, m.p)));
+      return [
+        { k: 'reg', parts: [{ k: 'half', p: m.p, q: m.q, side: sideA }], col: CO(3), a: 0.09 },
+        { k: 'line', p: O, q: pb, type: 'ray', col: CO(3) },
+        { k: 'line', p: A, q: B, type: 'seg', col: CO(1), dash: true, w: 1.5 },
+        { k: 'circ', c: A, r, col: CO(1) },
+        { k: 'line', ...m, type: 'line', col: CO(2), dash: true },
+        { k: 'pt', p: M, n: 'M', col: CO(4) }
+      ];
+    },
+    stxt: 'À mesma distância das duas estradas: <b>bissetriz</b> do ângulo em O. Com o compasso, transporta a abertura AB para o centro A e traça a <b>circunferência</b> (corta a bissetriz em dois pontos). A <b>mediatriz</b> de [AB] (tracejada) separa os dois pontos: o miradouro M é o único do lado de A.'
   },
   {
     tit: 'O retângulo e a circunferência', esc: '1 cm representa 1 unidade', ref: 'Inspirado na Prova Final 2026 · 1.ª fase',
@@ -3742,7 +3905,7 @@ function renderModes() {
     },
     {
       k: 'prob', t: 'Problemas',
-      d: '5 aquecimentos, 15 desafios e 10 problemas de Provas Nacionais com solução animada.',
+      d: '5 aquecimentos, 18 desafios e 10 problemas de Provas Nacionais com solução animada.',
       badge: (() => { const n = countWork('p', PROBS.length); return n ? `${n}/${PROBS.length} com trabalho` : `${PROBS.length} problemas`; })(),
       ico: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'
     }
@@ -3766,9 +3929,8 @@ function enterMode(m) {
   setMode(m);
   window.scrollTo(0, 0);
   requestAnimationFrame(() => { resize(); fit(); draw(); });
-  // Em Construção livre deixa a folha logo livre; nas restantes abre a gaveta para ver o enunciado/passos
-  if (m === 'livre') closeSheet();
-  else openSheet();
+  // Como o enunciado aparece logo acima da folha, deixamos a folha livre de imediato
+  closeSheet();
 }
 
 function exitToMenu() {
@@ -3797,7 +3959,13 @@ function buildUI() {
 
   $('btnMenu').addEventListener('click', exitToMenu);
   $('btnUndoTop').addEventListener('click', () => { closeOpts(); undo(); });
-  $('activityBar').addEventListener('click', openSheet);
+  $('btnOpenSheet').addEventListener('click', openSheet);
+  $('btnEnuncTog').addEventListener('click', () => {
+    const c = $('enuncCard');
+    const col = c.classList.toggle('collapsed');
+    $('btnEnuncTog').textContent = col ? '▾' : '▴';
+    requestAnimationFrame(() => resize());
+  });
   $('btnSheetClose').addEventListener('click', closeSheet);
   $('sheetBackdrop').addEventListener('click', closeSheet);
 
@@ -3952,15 +4120,18 @@ function renderPanel() {
   const top = $('escolha'), el = $('painelBody');
   const mTitle = $('mTitle'), mSub = $('mSub');
   const aSum = $('activitySummary'), aCta = $('activityCtaLabel'), aDot = $('activityDot'), sLbl = $('sheetLabel');
-  let h = '', ch0 = '';
+  const eCard = $('enuncCard'), eBody = $('enuncCardBody'), eTog = $('btnEnuncTog');
+  let h = '', ch0 = '', eb = '';
   aDot.classList.remove('done');
 
   if (mode === 'livre') {
     mTitle.textContent = 'Construção livre';
     mSub.textContent = 'Folha quadriculada (1 cm)';
     sLbl.textContent = 'Ideias de construção';
-    aSum.textContent = 'Sugestões de construções para experimentar';
+    aSum.textContent = 'Construção livre';
     aCta.textContent = 'Ideias';
+    eTog.style.display = 'none';
+    eb = '';
     h = `<div class="panel-head"><span class="panel-kicker">Exploração</span></div>` +
       `<h3>Construção livre</h3>` +
       `<p>Usa a régua não graduada e o compasso como numa folha quadriculada. Experimenta:</p>` +
@@ -3977,12 +4148,14 @@ function renderPanel() {
     mTitle.textContent = g.nome;
     mSub.textContent = done ? 'Construção concluída!' : `Construção guiada · Passo ${gCur + 1} de ${st.length}`;
     sLbl.textContent = 'Construções guiadas';
+    eTog.style.display = '';
     if (done) {
       aDot.classList.add('done');
       aSum.textContent = `✓ Concluída — ${g.nome}`;
+      eb = `<b>Muito bem!</b> ${g.concl}`;
     } else {
-      const curTxt = (typeof st[gCur].t === 'function' ? st[gCur].t() : st[gCur].t).replace(/<[^>]+>/g, '');
-      aSum.textContent = `Passo ${gCur + 1}/${st.length}: ${curTxt}`;
+      aSum.textContent = `Passo ${gCur + 1}/${st.length} · ${g.nome}`;
+      eb = typeof st[gCur].t === 'function' ? st[gCur].t() : st[gCur].t;
     }
     aCta.textContent = 'Passos';
     ch0 = `<div class="pgrp">Escolher construção</div>` + chips(GUIAS.map(x => x.nome), gi, 'g');
@@ -3999,9 +4172,11 @@ function renderPanel() {
     mTitle.textContent = D.nome;
     mSub.textContent = `Descoberta · ✓ ${ok}  ✗ ${dpts.length - ok}`;
     sLbl.textContent = 'Descoberta';
+    eTog.style.display = '';
     if (locOn) aDot.classList.add('done');
-    aSum.textContent = `${D.nome} · ✓ ${ok} certos, ✗ ${dpts.length - ok} errados`;
-    aCta.textContent = 'Atividade';
+    aSum.textContent = `${D.nome} · ✓ ${ok}  ✗ ${dpts.length - ok}`;
+    eb = D.txt;
+    aCta.textContent = 'Atividades';
     ch0 = `<div class="pgrp">Atividades de descoberta</div>` + chips(DESC.map(x => x.nome), di, 'd');
     h = `<div class="panel-head"><span class="panel-kicker">Descoberta</span></div>` +
       `<h3>${D.nome}</h3>` +
@@ -4012,15 +4187,17 @@ function renderPanel() {
       (locOn ? `<div class="concl">${D.concl}</div>` : '');
   } else {
     const p = PROBS[pi];
-    const kind = pi < 5 ? 'Aquecimento' : pi < 20 ? 'Desafio' : 'Prova Nacional';
+    const kind = pi < 5 ? 'Aquecimento' : pi < 23 ? 'Desafio' : 'Prova Nacional';
     mTitle.textContent = `${kind} ${pi + 1} · ${p.tit}`;
     mSub.textContent = p.esc ? `Escala: ${p.esc}` : (p.ref || `Problema ${pi + 1} de ${PROBS.length}`);
     sLbl.textContent = `Problemas (${pi + 1}/${PROBS.length})`;
+    eTog.style.display = '';
     if (solOn) aDot.classList.add('done');
-    aSum.textContent = `${kind} ${pi + 1}: ${p.tit}${solOn ? ' · Solução visível' : ''}`;
-    aCta.textContent = 'Enunciado';
+    aSum.textContent = `${kind} ${pi + 1} · ${p.tit}`;
+    eb = (p.ref ? `<div class="enunc-card-meta">${p.ref}</div>` : '') + p.txt;
+    aCta.textContent = 'Lista / Solução';
     const grp = (x0, x1) => `<div class="chips chips-num">${PROBS.slice(x0, x1).map((q, k) => `<button type="button" data-a="p" data-i="${x0 + k}" class="${x0 + k === pi ? 'on' : ''}${hasWork('p' + (x0 + k)) ? ' tem' : ''}" title="${q.tit}">${x0 + k + 1}</button>`).join('')}</div>`;
-    ch0 = `<div class="pgrp">Aquecimento</div>${grp(0, 5)}<div class="pgrp">Desafios</div>${grp(5, 20)}<div class="pgrp">Provas Nacionais</div>${grp(20, PROBS.length)}`;
+    ch0 = `<div class="pgrp">Aquecimento</div>${grp(0, 5)}<div class="pgrp">Desafios</div>${grp(5, 23)}<div class="pgrp">Provas Nacionais</div>${grp(23, PROBS.length)}`;
     h = `<div class="prob-nav">` +
         `<button type="button" class="btn-sec" data-a="p" data-i="${pi - 1}"${pi === 0 ? ' disabled' : ''}>← Anterior</button>` +
         `<button type="button" class="btn-sec" data-a="p" data-i="${pi + 1}"${pi === PROBS.length - 1 ? ' disabled' : ''}>Seguinte →</button>` +
@@ -4036,6 +4213,9 @@ function renderPanel() {
 
   top.innerHTML = ch0;
   el.innerHTML = h;
+  eBody.innerHTML = eb;
+  eBody.style.display = eb ? '' : 'none';
+  requestAnimationFrame(() => resize());
 }
 
 // ---------- arranque ----------
